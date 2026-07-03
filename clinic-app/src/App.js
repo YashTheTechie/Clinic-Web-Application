@@ -15,9 +15,11 @@ import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 
 // Admin Pages
+import Patients from './pages/admin/Patients';
 import AdminLogin from './pages/admin/AdminLogin';
 import AdminLayout from './pages/admin/AdminLayout';
 import Dashboard from './pages/admin/Dashboard';
+import Contacts from './pages/admin/Contacts';
 import Appointments from './pages/admin/Appointments';
 import AppointmentDetail from './pages/admin/AppointmentDetail';
 import History from './pages/admin/History';
@@ -57,6 +59,8 @@ function App() {
             <Route path="appointments" element={<Appointments />} />
             <Route path="appointments/:id" element={<AppointmentDetail />} />
             <Route path="history" element={<History />} />
+            <Route path="contacts" element={<Contacts />} />
+            <Route path="patients" element={<Patients />} />
           </Route>
         </Route>
       </Routes>
