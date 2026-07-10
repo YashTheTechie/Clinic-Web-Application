@@ -32,7 +32,7 @@ const History = () => {
     const fetchHistory = async () => {
       try {
         const adminToken = localStorage.getItem('adminToken');
-        const res = await fetch('http://localhost:5000/api/appointments/history', {
+        const res = await fetch(`${process.env.REACT_APP_API_URL}/api/appointments/history`, {
           headers: { Authorization: `Bearer ${adminToken}` },
         });
         const data = await res.json();

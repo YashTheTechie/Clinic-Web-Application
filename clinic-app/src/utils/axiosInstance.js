@@ -2,9 +2,8 @@
 import axios from 'axios';
 
 const axiosInstance = axios.create({
-  baseURL: 'http://localhost:5000/api',
+  baseURL: `${process.env.REACT_APP_API_URL}/api`,
 });
-
 // Request Interceptor: Appends token safely
 axiosInstance.interceptors.request.use(
   (config) => {

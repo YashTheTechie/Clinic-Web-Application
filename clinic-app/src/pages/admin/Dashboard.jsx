@@ -65,10 +65,10 @@ const Dashboard = () => {
           'Content-Type': 'application/json',
         };
 
-        const [statsRes, allRes] = await Promise.all([
-          fetch('http://localhost:5000/api/admin/stats', { headers }),
-          fetch('http://localhost:5000/api/appointments/all', { headers }),
-        ]);
+       const [statsRes, allRes] = await Promise.all([
+  fetch(`${process.env.REACT_APP_API_URL}/api/admin/stats`, { headers }),
+  fetch(`${process.env.REACT_APP_API_URL}/api/appointments/all`, { headers }),
+]);
 
         const statsData = await statsRes.json();
         const allData = await allRes.json();

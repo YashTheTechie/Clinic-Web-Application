@@ -48,7 +48,7 @@ const Contacts = () => {
   const fetchContacts = async () => {
     try {
       const adminToken = localStorage.getItem('adminToken');
-      const res = await fetch('http://localhost:5000/api/contacts/all', {
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/contacts/all`, {
         headers: { Authorization: `Bearer ${adminToken}` },
       });
       const data = await res.json();
@@ -65,7 +65,7 @@ const Contacts = () => {
   const handleMarkRead = async (id) => {
     try {
       const adminToken = localStorage.getItem('adminToken');
-      await fetch(`http://localhost:5000/api/contacts/${id}/read`, {
+     await fetch(`${process.env.REACT_APP_API_URL}/api/contacts/${id}/read`, {
         method: 'PATCH',
         headers: { Authorization: `Bearer ${adminToken}` },
       });
@@ -78,7 +78,7 @@ const Contacts = () => {
   const handleMarkReplied = async (id) => {
     try {
       const adminToken = localStorage.getItem('adminToken');
-      await fetch(`http://localhost:5000/api/contacts/${id}/replied`, {
+      await fetch(`${process.env.REACT_APP_API_URL}/api/contacts/${id}/replied`, {
         method: 'PATCH',
         headers: { Authorization: `Bearer ${adminToken}` },
       });
@@ -92,7 +92,7 @@ const Contacts = () => {
     if (!window.confirm('Are you sure you want to delete this message?')) return;
     try {
       const adminToken = localStorage.getItem('adminToken');
-      await fetch(`http://localhost:5000/api/contacts/${id}`, {
+      await fetch(`${process.env.REACT_APP_API_URL}/api/contacts/${id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${adminToken}` },
       });

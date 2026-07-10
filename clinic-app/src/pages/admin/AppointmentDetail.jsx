@@ -50,7 +50,7 @@ const AppointmentDetail = () => {
   useEffect(() => {
     const fetchAppointment = async () => {
       try {
-        const res = await fetch(`http://localhost:5000/api/appointments/${id}`, { headers });
+       const res = await fetch(`${process.env.REACT_APP_API_URL}/api/appointments/${id}`, { headers });
         const data = await res.json();
         setAppt(data);
         setPrescription(data.prescription || '');
@@ -66,8 +66,8 @@ const AppointmentDetail = () => {
 
   const handleSavePrescription = async () => {
     try {
-      await fetch(`http://localhost:5000/api/appointments/${id}/prescription`, {
-        method: 'PATCH',
+      await fetch(`${process.env.REACT_APP_API_URL}/api/appointments/${id}/prescription`, {
+  method: 'PATCH',
         headers,
         body: JSON.stringify({ prescription }),
       });
@@ -80,8 +80,8 @@ const AppointmentDetail = () => {
 
   const handleConfirmAttend = async () => {
     try {
-      await fetch(`http://localhost:5000/api/appointments/${id}/attend`, {
-        method: 'PATCH',
+      await fetch(`${process.env.REACT_APP_API_URL}/api/appointments/${id}/attend`, {
+  method: 'PATCH',
         headers,
       });
       setStatus('Attended');

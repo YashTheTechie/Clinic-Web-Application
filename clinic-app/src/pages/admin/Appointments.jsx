@@ -43,8 +43,8 @@ const Appointments = () => {
     const fetchAppointments = async () => {
       try {
         const adminToken = localStorage.getItem('adminToken');
-        const res = await fetch('http://localhost:5000/api/appointments/all', {
-          headers: {
+        const res = await fetch(`${process.env.REACT_APP_API_URL}/api/appointments/all`, {
+  headers: {
             'Authorization': `Bearer ${adminToken}`,
             'Content-Type': 'application/json',
           },

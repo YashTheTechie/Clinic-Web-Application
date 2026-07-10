@@ -75,7 +75,7 @@ const Patients = () => {
     const fetchPatients = async () => {
       try {
         const adminToken = localStorage.getItem('adminToken');
-        const res = await fetch('http://localhost:5000/api/admin/patients', {
+        const res = await fetch(`${process.env.REACT_APP_API_URL}/api/admin/patients`, {
           headers: { Authorization: `Bearer ${adminToken}` },
         });
         const data = await res.json();
@@ -93,7 +93,7 @@ const Patients = () => {
     setApptLoading(true);
     try {
       const adminToken = localStorage.getItem('adminToken');
-      const res = await fetch('http://localhost:5000/api/appointments/all', {
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/appointments/all`, {
         headers: { Authorization: `Bearer ${adminToken}` },
       });
       const data = await res.json();
