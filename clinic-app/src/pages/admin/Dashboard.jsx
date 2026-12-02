@@ -8,10 +8,18 @@ const styles = {
   welcomeDesc: { fontSize: '15px', color: '#666' },
   statsGrid: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', marginBottom: '20px' },
   statsGrid2: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', marginBottom: '32px' },
-  statCard: (color) => ({ background: 'white', borderRadius: '16px', padding: '24px', boxShadow: '0 2px 12px rgba(0,0,0,0.05)', borderLeft: `4px solid ${color}`, display: 'flex', flexDirection: 'column', gap: '8px' }),
+  statCard: (color) => ({
+    background: 'white', borderRadius: '16px', padding: '24px',
+    boxShadow: '0 2px 12px rgba(0,0,0,0.05)', borderLeft: `4px solid ${color}`,
+    display: 'flex', flexDirection: 'column', gap: '8px', textDecoration: 'none',
+    transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+  }),
   statTop: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' },
   statLabel: { fontSize: '13px', color: '#999', fontWeight: '500' },
-  statIcon: (color) => ({ width: '44px', height: '44px', background: color + '20', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }),
+  statIcon: (color) => ({
+    width: '44px', height: '44px', background: color + '18', color,
+    borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+  }),
   statNum: { fontSize: '36px', fontWeight: '800', color: '#1a1a1a' },
   statFooter: { fontSize: '12px', color: '#999' },
   section: { background: 'white', borderRadius: '16px', padding: '24px', boxShadow: '0 2px 12px rgba(0,0,0,0.05)', marginBottom: '24px' },
@@ -35,11 +43,35 @@ const styles = {
   avatar: { width: '34px', height: '34px', background: '#d4eddf', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1a6b4a', fontWeight: '700', fontSize: '14px' },
   nameCell: { display: 'flex', alignItems: 'center', gap: '10px' },
   actionsGrid: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' },
-  actionCard: { background: 'white', borderRadius: '16px', padding: '24px', boxShadow: '0 2px 12px rgba(0,0,0,0.05)', textAlign: 'center', textDecoration: 'none', display: 'block' },
-  actionIcon: { fontSize: '32px', marginBottom: '12px' },
+  actionCard: { background: '#f9fafb', border: '1px solid #eef2f0', borderRadius: '14px', padding: '24px', textAlign: 'center', textDecoration: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center' },
+  actionIconWrap: { width: '48px', height: '48px', borderRadius: '12px', background: '#e6f4ed', color: '#1a6b4a', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px' },
   actionTitle: { fontSize: '15px', fontWeight: '700', color: '#1a1a1a', marginBottom: '4px' },
   actionDesc: { fontSize: '13px', color: '#999' },
   emptyState: { textAlign: 'center', padding: '40px 0', color: '#999' },
+};
+
+const CardIcon = ({ name }) => {
+  const props = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' };
+  switch (name) {
+    case 'patients':
+      return <svg {...props}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>;
+    case 'calendar':
+      return <svg {...props}><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>;
+    case 'pending':
+      return <svg {...props}><path d="M5 22h14" /><path d="M5 2h14" /><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" /></svg>;
+    case 'clock':
+      return <svg {...props}><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>;
+    case 'check':
+      return <svg {...props}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>;
+    case 'cancel':
+      return <svg {...props}><circle cx="12" cy="12" r="10" /><line x1="15" y1="9" x2="9" y2="15" /><line x1="9" y1="9" x2="15" y2="15" /></svg>;
+    case 'history':
+      return <svg {...props}><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></svg>;
+    case 'globe':
+      return <svg {...props}><circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></svg>;
+    default:
+      return null;
+  }
 };
 
 const Dashboard = () => {
@@ -65,10 +97,10 @@ const Dashboard = () => {
           'Content-Type': 'application/json',
         };
 
-       const [statsRes, allRes] = await Promise.all([
-  fetch(`${process.env.REACT_APP_API_URL}/api/admin/stats`, { headers }),
-  fetch(`${process.env.REACT_APP_API_URL}/api/appointments/all`, { headers }),
-]);
+        const [statsRes, allRes] = await Promise.all([
+          fetch(`${process.env.REACT_APP_API_URL}/api/admin/stats`, { headers }),
+          fetch(`${process.env.REACT_APP_API_URL}/api/appointments/all`, { headers }),
+        ]);
 
         const statsData = await statsRes.json();
         const allData = await allRes.json();
@@ -99,15 +131,15 @@ const Dashboard = () => {
   }, []);
 
   const row1 = [
-    { label: 'Total Patients', num: stats.totalPatients, icon: '👥', color: '#1a6b4a', footer: 'Registered patients' },
-    { label: 'Total Appointments', num: stats.totalAppointments, icon: '📅', color: '#3b82f6', footer: 'All time' },
-    { label: 'Pending', num: stats.pendingTotal, icon: '⏳', color: '#f4a535', footer: 'Awaiting attendance' },
+    { label: 'Total Patients', num: stats.totalPatients, icon: 'patients', color: '#1a6b4a', footer: 'Registered patients', path: '/admin/patients' },
+    { label: 'Total Appointments', num: stats.totalAppointments, icon: 'calendar', color: '#3b82f6', footer: 'All time', path: '/admin/appointments' },
+    { label: 'Pending', num: stats.pendingTotal, icon: 'pending', color: '#f4a535', footer: 'Awaiting attendance', path: '/admin/appointments' },
   ];
 
   const row2 = [
-    { label: 'Today Appointments', num: stats.todayAppointments, icon: '🕐', color: '#8b5cf6', footer: new Date().toLocaleDateString('en-IN') },
-    { label: 'Attended Today', num: stats.attendedToday, icon: '✅', color: '#10b981', footer: 'Completed today' },
-    { label: 'Total Cancelled', num: stats.totalCancelled, icon: '❌', color: '#ef4444', footer: 'All time' },
+    { label: 'Today Appointments', num: stats.todayAppointments, icon: 'clock', color: '#8b5cf6', footer: new Date().toLocaleDateString('en-IN'), path: '/admin/calendar' },
+    { label: 'Attended Today', num: stats.attendedToday, icon: 'check', color: '#10b981', footer: 'Completed today', path: '/admin/history' },
+    { label: 'Total Cancelled', num: stats.totalCancelled, icon: 'cancel', color: '#ef4444', footer: 'All time', path: '/admin/appointments' },
   ];
 
   return (
@@ -119,27 +151,27 @@ const Dashboard = () => {
 
       <div style={styles.statsGrid}>
         {row1.map((s) => (
-          <div key={s.label} style={styles.statCard(s.color)}>
+          <Link key={s.label} to={s.path} style={styles.statCard(s.color)}>
             <div style={styles.statTop}>
               <span style={styles.statLabel}>{s.label}</span>
-              <div style={styles.statIcon(s.color)}>{s.icon}</div>
+              <div style={styles.statIcon(s.color)}><CardIcon name={s.icon} /></div>
             </div>
             <div style={styles.statNum}>{loading ? '...' : s.num}</div>
             <div style={styles.statFooter}>{s.footer}</div>
-          </div>
+          </Link>
         ))}
       </div>
 
       <div style={styles.statsGrid2}>
         {row2.map((s) => (
-          <div key={s.label} style={styles.statCard(s.color)}>
+          <Link key={s.label} to={s.path} style={styles.statCard(s.color)}>
             <div style={styles.statTop}>
               <span style={styles.statLabel}>{s.label}</span>
-              <div style={styles.statIcon(s.color)}>{s.icon}</div>
+              <div style={styles.statIcon(s.color)}><CardIcon name={s.icon} /></div>
             </div>
             <div style={styles.statNum}>{loading ? '...' : s.num}</div>
             <div style={styles.statFooter}>{s.footer}</div>
-          </div>
+          </Link>
         ))}
       </div>
 
@@ -202,12 +234,12 @@ const Dashboard = () => {
         </div>
         <div style={styles.actionsGrid}>
           {[
-            { icon: '📅', title: 'All Appointments', desc: 'View and manage all appointments', path: '/admin/appointments' },
-            { icon: '📋', title: 'View History', desc: 'See all attended appointments', path: '/admin/history' },
-            { icon: '🌐', title: 'Patient Website', desc: 'Go to the patient facing website', path: '/' },
+            { icon: 'calendar', title: 'Appointment Calendar', desc: 'View monthly schedule and slots', path: '/admin/calendar' },
+            { icon: 'history', title: 'View History', desc: 'See all attended appointments', path: '/admin/history' },
+            { icon: 'globe', title: 'Patient Website', desc: 'Go to the patient facing website', path: '/' },
           ].map((action) => (
             <Link key={action.title} to={action.path} style={styles.actionCard}>
-              <div style={styles.actionIcon}>{action.icon}</div>
+              <div style={styles.actionIconWrap}><CardIcon name={action.icon} /></div>
               <div style={styles.actionTitle}>{action.title}</div>
               <div style={styles.actionDesc}>{action.desc}</div>
             </Link>

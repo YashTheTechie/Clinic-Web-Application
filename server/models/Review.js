@@ -2,34 +2,16 @@ const mongoose = require('mongoose');
 
 const reviewSchema = new mongoose.Schema(
   {
-    patient: {
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    appointment: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Patient',
+      ref: 'Appointment',
       required: true,
+      unique: true, // one review per appointment
     },
-    name: {
-      type: String,
-      required: true,
-    },
-    rating: {
-      type: Number,
-      required: true,
-      min: 1,
-      max: 5,
-    },
-    comment: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    service: {
-      type: String,
-      required: true,
-    },
-    location: {
-      type: String,
-      default: 'Mumbai',
-    },
+    rating: { type: Number, required: true, min: 1, max: 5 },
+    comment: { type: String, required: true, trim: true, maxlength: 500 },
+    service: { type: String }, // optional: e.g. "Skin Disorders"
   },
   { timestamps: true }
 );

@@ -6,6 +6,7 @@ const {
   getTodayAppointments,
   getAppointmentById,
   savePrescription,
+  deletePrescriptionFile,
   markAttended,
   getHistory,
   getMyAppointments,
@@ -15,6 +16,7 @@ const {
 } = require('../controllers/appointmentController');
 const auth = require('../middleware/auth');
 const adminAuth = require('../middleware/adminAuth');
+const uploadPrescription = require('../middleware/upload');
 
 // Patient routes
 router.post('/book', auth, bookAppointment);
@@ -27,8 +29,9 @@ router.patch('/:id/reschedule', auth, rescheduleAppointment);
 router.get('/all', adminAuth, getAllAppointments);
 router.get('/today', adminAuth, getTodayAppointments);
 router.get('/history', adminAuth, getHistory);
-router.get('/:id', adminAuth, getAppointmentById);
-router.patch('/:id/prescription', adminAuth, savePrescription);
+router.patch('/:id/prescription', adminAuth, uploadPrescription, savePrescription);
+router.delete('/:id/prescription/files/:fileId', adminAuth, deletePrescriptionFile);
 router.patch('/:id/attend', adminAuth, markAttended);
+router.get('/:id', adminAuth, getAppointmentById);
 
 module.exports = router;

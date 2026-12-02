@@ -33,8 +33,18 @@ const styles = {
   sectionTitle: { fontSize: '36px', fontWeight: '700', color: '#1a1a1a', margin: '8px 0 12px' },
   sectionDesc: { fontSize: '16px', color: '#666', maxWidth: '560px', margin: '0 auto', lineHeight: '1.6' },
   missionGrid: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '24px' },
-  missionCard: { background: 'white', borderRadius: '16px', padding: '32px 28px', textAlign: 'center', boxShadow: '0 2px 12px rgba(0,0,0,0.05)' },
-  missionIcon: { fontSize: '40px', marginBottom: '16px' },
+  missionCard: { background: 'white', borderRadius: '16px', padding: '32px 28px', textAlign: 'center', boxShadow: '0 2px 12px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column', alignItems: 'center' },
+  missionIconWrap: {
+    width: '60px',
+    height: '60px',
+    borderRadius: '16px',
+    background: '#f0faf5',
+    color: '#1a6b4a',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: '18px',
+  },
   missionTitle: { fontSize: '18px', fontWeight: '700', color: '#1a1a1a', marginBottom: '10px' },
   missionDesc: { fontSize: '14px', color: '#666', lineHeight: '1.7' },
 
@@ -43,7 +53,7 @@ const styles = {
   whyGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '60px', alignItems: 'center' },
   whyList: { display: 'flex', flexDirection: 'column', gap: '20px' },
   whyItem: { display: 'flex', gap: '16px', alignItems: 'flex-start' },
-  whyIconBox: { width: '48px', height: '48px', background: '#f0faf5', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', flexShrink: 0 },
+  whyIconBox: { width: '48px', height: '48px', background: '#f0faf5', color: '#1a6b4a', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   whyTitle: { fontSize: '16px', fontWeight: '700', color: '#1a1a1a', marginBottom: '4px' },
   whyDesc: { fontSize: '14px', color: '#666', lineHeight: '1.6' },
   whyImageBox: { borderRadius: '24px', overflow: 'hidden' },
@@ -65,17 +75,39 @@ const styles = {
   btnAccent: { padding: '14px 36px', background: '#f4a535', color: 'white', borderRadius: '10px', fontSize: '15px', fontWeight: '700', display: 'inline-block', textDecoration: 'none' },
 };
 
+const AboutIcon = ({ name, size = 24 }) => {
+  const props = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' };
+  switch (name) {
+    case 'leaf':
+      return <svg {...props}><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" /><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" /></svg>;
+    case 'target':
+      return <svg {...props}><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></svg>;
+    case 'heart':
+      return <svg {...props}><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></svg>;
+    case 'award':
+      return <svg {...props}><circle cx="12" cy="8" r="6" /><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" /></svg>;
+    case 'microscope':
+      return <svg {...props}><path d="M6 18h8" /><path d="M3 22h18" /><path d="M14 22a7 7 0 1 0 0-14h-1" /><path d="M9 14h2" /><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" /><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3" /></svg>;
+    case 'clipboard':
+      return <svg {...props}><rect x="8" y="2" width="8" height="4" rx="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="M12 11h4" /><path d="M12 16h4" /><path d="M8 11h.01" /><path d="M8 16h.01" /></svg>;
+    case 'support':
+      return <svg {...props}><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg>;
+    default:
+      return null;
+  }
+};
+
 const missions = [
-  { icon: '🌿', title: 'Natural Healing', desc: 'We believe in treating the whole person naturally without harmful chemicals or side effects.' },
-  { icon: '🎯', title: 'Root Cause Treatment', desc: 'We do not just suppress symptoms. We find and treat the root cause for permanent lasting relief.' },
-  { icon: '❤️', title: 'Patient First', desc: 'Every patient gets personalized attention and treatment tailored to their unique health needs.' },
+  { icon: 'leaf', title: 'Natural Healing', desc: 'We believe in treating the whole person naturally without harmful chemicals or side effects.' },
+  { icon: 'target', title: 'Root Cause Treatment', desc: 'We do not just suppress symptoms. We find and treat the root cause for permanent lasting relief.' },
+  { icon: 'heart', title: 'Patient First', desc: 'Every patient gets personalized attention and treatment tailored to their unique health needs.' },
 ];
 
 const whyUs = [
-  { icon: '🏆', title: '15+ Years of Experience', desc: 'Dr. Priyanka Singh has over 15 years of clinical experience treating thousands of patients successfully.' },
-  { icon: '🔬', title: 'Classical Homeopathy', desc: 'We follow the original principles of classical homeopathy for the most effective and lasting results.' },
-  { icon: '📋', title: 'Detailed Consultation', desc: 'Every patient gets a thorough consultation to understand their complete health history and symptoms.' },
-  { icon: '📱', title: 'Follow Up Support', desc: 'We provide complete follow up support and monitor your progress throughout the entire treatment.' },
+  { icon: 'award', title: '15+ Years of Experience', desc: 'Dr. Priyanka Singh has over 15 years of clinical experience treating thousands of patients successfully.' },
+  { icon: 'microscope', title: 'Classical Homeopathy', desc: 'We follow the original principles of classical homeopathy for the most effective and lasting results.' },
+  { icon: 'clipboard', title: 'Detailed Consultation', desc: 'Every patient gets a thorough consultation to understand their complete health history and symptoms.' },
+  { icon: 'support', title: 'Follow Up Support', desc: 'We provide complete follow up support and monitor your progress throughout the entire treatment.' },
 ];
 
 const AboutUs = () => {
@@ -159,7 +191,9 @@ const AboutUs = () => {
           <div style={styles.missionGrid}>
             {missions.map((m) => (
               <div key={m.title} style={styles.missionCard}>
-                <div style={styles.missionIcon}>{m.icon}</div>
+                <div style={styles.missionIconWrap}>
+                  <AboutIcon name={m.icon} size={28} />
+                </div>
                 <h3 style={styles.missionTitle}>{m.title}</h3>
                 <p style={styles.missionDesc}>{m.desc}</p>
               </div>
@@ -180,7 +214,9 @@ const AboutUs = () => {
               <div style={styles.whyList}>
                 {whyUs.map((item) => (
                   <div key={item.title} style={styles.whyItem}>
-                    <div style={styles.whyIconBox}>{item.icon}</div>
+                    <div style={styles.whyIconBox}>
+                      <AboutIcon name={item.icon} size={22} />
+                    </div>
                     <div>
                       <div style={styles.whyTitle}>{item.title}</div>
                       <div style={styles.whyDesc}>{item.desc}</div>

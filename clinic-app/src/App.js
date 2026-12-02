@@ -10,6 +10,8 @@ import AboutUs from './pages/patient/AboutUs';
 import Contact from './pages/patient/Contact';
 import MyAppointments from './pages/patient/MyAppointments';
 import PatientAppointmentDetail from './pages/patient/PatientAppointmentDetail';
+import MediVault from './pages/patient/MediVault';
+
 // Auth Pages
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
@@ -22,6 +24,7 @@ import Dashboard from './pages/admin/Dashboard';
 import Contacts from './pages/admin/Contacts';
 import Appointments from './pages/admin/Appointments';
 import AppointmentDetail from './pages/admin/AppointmentDetail';
+import AppointmentCalendar from './pages/admin/AppointmentCalendar';
 import History from './pages/admin/History';
 
 // Route Guards
@@ -39,10 +42,12 @@ function App() {
         <Route path="/about" element={<AboutUs />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/my-appointments" element={<MyAppointments />} />
-<Route path="/my-appointments/:id" element={<PatientAppointmentDetail />} />
-        {/* Protected Patient Route */}
+        <Route path="/my-appointments/:id" element={<PatientAppointmentDetail />} />
+
+        {/* Protected Patient Routes */}
         <Route element={<ProtectedRoute />}>
           <Route path="/book-appointment" element={<BookAppointment />} />
+          <Route path="/medivault" element={<MediVault />} />
         </Route>
 
         {/* Auth Routes */}
@@ -58,6 +63,7 @@ function App() {
             <Route index element={<Dashboard />} />
             <Route path="appointments" element={<Appointments />} />
             <Route path="appointments/:id" element={<AppointmentDetail />} />
+            <Route path="calendar" element={<AppointmentCalendar />} />
             <Route path="history" element={<History />} />
             <Route path="contacts" element={<Contacts />} />
             <Route path="patients" element={<Patients />} />

@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import axiosInstance from '../../utils/axiosInstance';
+import PrescriptionFiles from '../../components/PrescriptionFiles';
+import { printPrescriptionSheet } from '../../utils/printPrescription';
 
 const styles = {
   pageWrapper: { minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'Plus Jakarta Sans, sans-serif' },
@@ -11,6 +13,21 @@ const styles = {
   backBtn: { background: 'none', border: 'none', cursor: 'pointer', fontSize: '14px', color: '#1a6b4a', fontWeight: '600', fontFamily: 'inherit', padding: 0, marginBottom: '28px', display: 'block' },
   card: { background: 'white', borderRadius: '16px', padding: '28px', boxShadow: '0 2px 12px rgba(0,0,0,0.05)', marginBottom: '20px' },
   cardTitle: { fontSize: '17px', fontWeight: '700', color: '#1a1a1a', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid #f0f0f0' },
+  cardHeaderRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid #f0f0f0' },
+  pdfBtn: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '8px',
+    padding: '8px 16px',
+    background: '#1a6b4a',
+    color: 'white',
+    border: 'none',
+    borderRadius: '8px',
+    fontSize: '13px',
+    fontWeight: '700',
+    cursor: 'pointer',
+    fontFamily: 'inherit',
+  },
   badge: (status) => {
     const s = status?.toLowerCase();
     const map = {
@@ -26,7 +43,20 @@ const styles = {
   infoLabel: { fontSize: '11px', color: '#999', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' },
   infoValue: { fontSize: '14px', color: '#1a1a1a', fontWeight: '600' },
   issueBox: { background: '#f9fafb', borderRadius: '12px', padding: '16px', lineHeight: '1.7', fontSize: '14px', color: '#444' },
-  prescBox: { background: '#f0faf5', borderRadius: '12px', padding: '20px', lineHeight: '1.8', fontSize: '14px', color: '#1a3a2a', border: '1px solid #d4eddf' },
+  chatThread: { display: 'flex', flexDirection: 'column', gap: '14px' },
+  leftBubble: {
+    alignSelf: 'flex-start',
+    maxWidth: '80%',
+    background: '#f0faf5',
+    border: '1px solid #d4eddf',
+    borderRadius: '16px 16px 16px 4px',
+    padding: '16px 18px',
+    lineHeight: '1.7',
+    fontSize: '14px',
+    color: '#1a3a2a',
+  },
+  senderTag: { fontSize: '12px', fontWeight: '700', color: '#1a6b4a', marginBottom: '6px' },
+  msgTime: { fontSize: '11px', color: '#6b8f7e', marginTop: '8px', textAlign: 'right' },
   noPrescBox: { background: '#f9fafb', borderRadius: '12px', padding: '20px', textAlign: 'center', color: '#999', fontSize: '14px' },
 
   // Action buttons
@@ -36,7 +66,7 @@ const styles = {
 
   // Timeline
   timeline: { display: 'flex', flexDirection: 'column' },
-  timelineItem: (done, isRed) => ({ display: 'flex', gap: '16px', alignItems: 'flex-start', opacity: done ? 1 : 0.4 }),
+  timelineItem: (done) => ({ display: 'flex', gap: '16px', alignItems: 'flex-start', opacity: done ? 1 : 0.4 }),
   timelineDot: (done, isRed) => ({ width: '36px', height: '36px', borderRadius: '50%', background: isRed ? '#fee2e2' : done ? '#1a6b4a' : '#e0e0e0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px', flexShrink: 0, marginTop: '4px' }),
   timelineConnector: (done, isRed) => ({ width: '2px', height: '32px', background: isRed ? '#fca5a5' : done ? '#1a6b4a' : '#e0e0e0', margin: '4px 0 4px 17px' }),
   timelineTitle: (isRed) => ({ fontSize: '15px', fontWeight: '700', color: isRed ? '#991b1b' : '#1a1a1a', marginBottom: '2px' }),
@@ -134,6 +164,21 @@ const PatientAppointmentDetail = () => {
     }
   };
 
+  const handleDownloadPdf = () => {
+    printPrescriptionSheet({
+      patientName: appt.name,
+      age: appt.age,
+      gender: appt.gender,
+      phone: appt.phone,
+      service: appt.service,
+      date: appt.date,
+      slot: appt.slot,
+      appointmentId: appt._id,
+      messages: appt.prescriptionMessages || [],
+      legacyText: appt.prescription || '',
+    });
+  };
+
   if (loading) return (
     <div style={styles.pageWrapper}>
       <Navbar />
@@ -152,6 +197,9 @@ const PatientAppointmentDetail = () => {
 
   const isAttended = appt.status?.toLowerCase() === 'attended';
   const isCancelled = appt.status?.toLowerCase() === 'cancelled';
+  const messages = appt.prescriptionMessages || [];
+  const hasLegacy = !!appt.prescription || (appt.prescriptionFiles && appt.prescriptionFiles.length > 0);
+  const hasPrescription = messages.length > 0 || hasLegacy;
 
   const timeline = isCancelled ? [
     {
@@ -196,8 +244,8 @@ const PatientAppointmentDetail = () => {
     {
       icon: '💊',
       title: 'Prescription Provided',
-      desc: isAttended && appt.prescription ? 'Prescription has been added by doctor' : 'Pending',
-      done: isAttended && !!appt.prescription,
+      desc: isAttended && hasPrescription ? 'Prescription has been added by doctor' : 'Pending',
+      done: isAttended && hasPrescription,
       isRed: false,
     },
   ];
@@ -286,7 +334,7 @@ const PatientAppointmentDetail = () => {
       <section style={styles.section}>
         <div style={styles.container}>
           <button style={styles.backBtn} onClick={() => navigate('/my-appointments')}>
-            Back to My Appointments
+            ← Back to My Appointments
           </button>
 
           {/* Status Card */}
@@ -303,7 +351,6 @@ const PatientAppointmentDetail = () => {
               <span style={styles.badge(appt.status)}>{appt.status}</span>
             </div>
 
-            {/* Action buttons only for upcoming */}
             {isUpcoming && (
               <div style={styles.actionRow}>
                 <button
@@ -362,7 +409,7 @@ const PatientAppointmentDetail = () => {
             <div style={styles.timeline}>
               {timeline.map((item, i) => (
                 <div key={i}>
-                  <div style={styles.timelineItem(item.done, item.isRed)}>
+                  <div style={styles.timelineItem(item.done)}>
                     <div style={styles.timelineDot(item.done, item.isRed)}>
                       {item.icon}
                     </div>
@@ -384,16 +431,56 @@ const PatientAppointmentDetail = () => {
             </div>
           </div>
 
-          {/* Prescription */}
+          {/* Prescription Messages (Left-aligned for Patient) */}
           {!isCancelled && (
             <div style={styles.card}>
-              <div style={styles.cardTitle}>Prescription from Dr. Priyanka Singh</div>
-              {appt.prescription ? (
-                <div style={styles.prescBox}>
-                  <div style={{ fontSize: '12px', color: '#1a6b4a', fontWeight: '600', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                    Prescription
-                  </div>
-                  {appt.prescription}
+              <div style={styles.cardHeaderRow}>
+                <span style={{ fontSize: '17px', fontWeight: '700', color: '#1a1a1a' }}>
+                  Prescription from Dr. Priyanka Singh
+                </span>
+                {hasPrescription && (
+                  <button style={styles.pdfBtn} onClick={handleDownloadPdf}>
+                    <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    Download Prescription PDF
+                  </button>
+                )}
+              </div>
+
+              {hasPrescription ? (
+                <div style={styles.chatThread}>
+                  {hasLegacy && (
+                    <div style={styles.leftBubble}>
+                      <div style={styles.senderTag}>Dr. Priyanka Singh</div>
+                      {appt.prescription && (
+                        <div style={{ whiteSpace: 'pre-wrap' }}>{appt.prescription}</div>
+                      )}
+                      <PrescriptionFiles files={appt.prescriptionFiles} />
+                    </div>
+                  )}
+
+                  {messages.map((msg) => (
+                    <div key={msg._id} style={styles.leftBubble}>
+                      <div style={styles.senderTag}>Dr. Priyanka Singh</div>
+                      {msg.text && (
+                        <div style={{ whiteSpace: 'pre-wrap' }}>{msg.text}</div>
+                      )}
+                      <PrescriptionFiles files={msg.files} />
+                      {msg.createdAt && (
+                        <div style={styles.msgTime}>
+                          {new Date(msg.createdAt).toLocaleString('en-IN', {
+                            day: 'numeric',
+                            month: 'short',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  ))}
                 </div>
               ) : (
                 <div style={styles.noPrescBox}>

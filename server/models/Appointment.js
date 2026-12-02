@@ -51,15 +51,40 @@ const appointmentSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    prescriptionFiles: [
+      {
+        url: String,
+        publicId: String,
+        originalName: String,
+        mimetype: String,
+        size: Number,
+      },
+    ],
+    prescriptionMessages: [
+      {
+        sender: { type: String, default: 'doctor' },
+        text: { type: String, default: '' },
+        files: [
+          {
+            url: String,
+            publicId: String,
+            originalName: String,
+            mimetype: String,
+            size: Number,
+          },
+        ],
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
     cancelReason: {
       type: String,
       default: '',
     },
     status: {
-      type: String,
-      enum: ['Pending', 'Attended', 'Cancelled'],
-      default: 'Pending',
-    },
+  type: String,
+  enum: ['pending', 'confirmed', 'completed', 'cancelled', 'Attended', 'Cancelled'],
+  default: 'pending',
+},
   },
   { timestamps: true }
 );

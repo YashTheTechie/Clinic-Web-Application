@@ -1,14 +1,24 @@
 // controllers/appointmentController.js
 const Appointment = require('../models/Appointment');
+const cloudinary = require('../config/cloudinary');
+
+const uploadToCloudinary = (buffer) =>
+  new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { folder: 'homeoease/prescriptions', resource_type: 'auto' },
+      (err, result) => (err ? reject(err) : resolve(result))
+    );
+    stream.end(buffer);
+  });
 
 // 1. Book Appointment (Patient)
 const bookAppointment = async (req, res) => {
   try {
     const { name, phone, email, age, gender, service, date, slot, issue, duration } = req.body;
 
-    // Check slot limit - max 5 appointments per slot per date
+    // Check slot limit - max 3 appointments per slot per date
     const slotCount = await Appointment.countDocuments({ date, slot });
-    if (slotCount >= 5) {
+    if (slotCount >= 3) {
       return res.status(400).json({
         message: `This time slot is fully booked for ${date}. Please select another time slot.`,
       });
@@ -83,25 +93,93 @@ const getAppointmentById = async (req, res) => {
   }
 };
 
-// 5. Save Prescription (Admin)
+// 5. Send Prescription Message (Admin)
 const savePrescription = async (req, res) => {
   try {
-    const { prescription } = req.body;
-    const appointment = await Appointment.findByIdAndUpdate(
-      req.params.id,
-      { prescription },
-      { new: true }
-    );
-    
+    const appointment = await Appointment.findById(req.params.id);
     if (!appointment) {
       return res.status(404).json({ message: 'Appointment not found' });
     }
-    res.status(200).json({
-      message: 'Prescription saved successfully',
-      appointment,
+
+    const text = typeof req.body.prescription === 'string' ? req.body.prescription.trim() : '';
+    const incoming = req.files || [];
+
+    if (!text && incoming.length === 0) {
+      return res.status(400).json({ message: 'Please enter a message or attach a file' });
+    }
+
+    const uploadedFiles = [];
+    for (const f of incoming) {
+      const result = await uploadToCloudinary(f.buffer);
+      uploadedFiles.push({
+        url: result.secure_url,
+        publicId: result.public_id,
+        originalName: f.originalname,
+        mimetype: f.mimetype,
+        size: f.size,
+      });
+    }
+
+    appointment.prescriptionMessages.push({
+      sender: 'doctor',
+      text,
+      files: uploadedFiles,
+      createdAt: new Date(),
     });
+
+    await appointment.save();
+    res.status(200).json({ message: 'Prescription sent successfully', appointment });
   } catch (error) {
     console.error("Error in savePrescription:", error);
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// 5b. Delete Prescription File or Message (Admin)
+const deletePrescriptionFile = async (req, res) => {
+  try {
+    const appointment = await Appointment.findById(req.params.id);
+    if (!appointment) {
+      return res.status(404).json({ message: 'Appointment not found' });
+    }
+
+    // Check legacy prescriptionFiles first
+    const legacyFile = appointment.prescriptionFiles.id(req.params.fileId);
+    if (legacyFile) {
+      try {
+        await cloudinary.uploader.destroy(legacyFile.publicId, { resource_type: 'image' });
+      } catch (e) {
+        console.log('Cloudinary delete warning:', e.message);
+      }
+      appointment.prescriptionFiles.pull({ _id: req.params.fileId });
+      await appointment.save();
+      return res.status(200).json({ message: 'File removed', appointment });
+    }
+
+    // Check files inside prescriptionMessages
+    let removed = false;
+    for (const msg of appointment.prescriptionMessages) {
+      const msgFile = msg.files.id(req.params.fileId);
+      if (msgFile) {
+        try {
+          await cloudinary.uploader.destroy(msgFile.publicId, { resource_type: 'image' });
+        } catch (e) {
+          console.log('Cloudinary delete warning:', e.message);
+        }
+        msg.files.pull({ _id: req.params.fileId });
+        removed = true;
+        break;
+      }
+    }
+
+    if (!removed) {
+      return res.status(404).json({ message: 'File not found' });
+    }
+
+    await appointment.save();
+    res.status(200).json({ message: 'File removed', appointment });
+  } catch (error) {
+    console.error("Error in deletePrescriptionFile:", error);
     res.status(500).json({ message: 'Server error', error: error.message });
   }
 };
@@ -174,6 +252,7 @@ const getMyAppointments = async (req, res) => {
     res.status(500).json({ message: 'Server error', error: error.message });
   }
 };
+
 const cancelAppointment = async (req, res) => {
   try {
     const { reason } = req.body;
@@ -210,13 +289,13 @@ const rescheduleAppointment = async (req, res) => {
       return res.status(400).json({ message: 'Cannot reschedule an attended appointment' });
     }
 
-    // Check slot limit max 5
+    // Check slot limit max 3
     const slotCount = await Appointment.countDocuments({
       date,
       slot,
       _id: { $ne: req.params.id },
     });
-    if (slotCount >= 5) {
+    if (slotCount >= 3) {
       return res.status(400).json({
         message: `This time slot is fully booked for ${date}. Please select another slot.`,
       });
@@ -230,6 +309,7 @@ const rescheduleAppointment = async (req, res) => {
     res.status(500).json({ message: 'Server error', error: error.message });
   }
 };
+
 // SINGLE EXPORT FOR ALL METHODS AT THE VERY BOTTOM
 module.exports = {
   bookAppointment,
@@ -237,6 +317,7 @@ module.exports = {
   getTodayAppointments,
   getAppointmentById,
   savePrescription,
+  deletePrescriptionFile,
   markAttended,
   getHistory,
   getMyAppointments,

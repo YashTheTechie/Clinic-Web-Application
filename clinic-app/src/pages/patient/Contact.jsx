@@ -14,7 +14,7 @@ const styles = {
   mainGrid: { display: 'grid', gridTemplateColumns: '1fr 1.4fr', gap: '60px', alignItems: 'flex-start' },
   infoStack: { display: 'flex', flexDirection: 'column', gap: '20px' },
   infoCard: { background: '#f9fafb', borderRadius: '16px', padding: '24px', display: 'flex', gap: '16px', alignItems: 'flex-start' },
-  infoIconBox: { width: '48px', height: '48px', background: '#d4eddf', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', flexShrink: 0 },
+  infoIconBox: { width: '48px', height: '48px', background: '#d4eddf', color: '#1a6b4a', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   infoTitle: { fontSize: '14px', fontWeight: '700', color: '#1a1a1a', marginBottom: '4px' },
   infoValue: { fontSize: '14px', color: '#666', lineHeight: '1.6' },
   infoLink: { fontSize: '14px', color: '#1a6b4a', fontWeight: '500', textDecoration: 'none' },
@@ -32,14 +32,40 @@ const styles = {
   input: { width: '100%', padding: '12px 16px', border: '1.5px solid #e0e0e0', borderRadius: '10px', fontSize: '15px', outline: 'none', fontFamily: 'inherit', transition: 'border 0.2s', boxSizing: 'border-box' },
   textarea: { width: '100%', padding: '12px 16px', border: '1.5px solid #e0e0e0', borderRadius: '10px', fontSize: '15px', outline: 'none', fontFamily: 'inherit', resize: 'vertical', minHeight: '120px', boxSizing: 'border-box' },
   submitBtn: { width: '100%', padding: '14px', background: '#1a6b4a', color: 'white', border: 'none', borderRadius: '10px', fontSize: '16px', fontWeight: '700', cursor: 'pointer', fontFamily: 'inherit' },
-  successBox: { background: '#f0faf5', borderRadius: '16px', padding: '40px', textAlign: 'center' },
-  successIcon: { fontSize: '56px', marginBottom: '16px' },
+  successBox: { background: '#f0faf5', borderRadius: '16px', padding: '40px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' },
+  successIconWrap: {
+    width: '64px',
+    height: '64px',
+    borderRadius: '50%',
+    background: '#d1fae5',
+    color: '#1a6b4a',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: '16px',
+  },
   successTitle: { fontSize: '22px', fontWeight: '700', color: '#1a6b4a', marginBottom: '8px' },
   successDesc: { fontSize: '15px', color: '#666', lineHeight: '1.6', marginBottom: '24px' },
   successBtn: { padding: '12px 28px', background: '#1a6b4a', color: 'white', border: 'none', borderRadius: '10px', fontSize: '15px', fontWeight: '600', cursor: 'pointer', fontFamily: 'inherit' },
   errorBox: { background: '#fff0f0', border: '1px solid #ffcccc', borderRadius: '10px', padding: '12px 16px', marginBottom: '20px' },
   errorText: { fontSize: '14px', color: '#cc0000' },
   mapBox: { borderRadius: '20px', overflow: 'hidden', border: '1px solid #eee', marginTop: '60px' },
+};
+
+const ContactIcon = ({ name, size = 22 }) => {
+  const props = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' };
+  switch (name) {
+    case 'location':
+      return <svg {...props}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg>;
+    case 'phone':
+      return <svg {...props}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>;
+    case 'mail':
+      return <svg {...props}><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg>;
+    case 'success':
+      return <svg width={32} height={32} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>;
+    default:
+      return null;
+  }
 };
 
 const Contact = () => {
@@ -84,7 +110,7 @@ const Contact = () => {
 
             <div style={styles.infoStack}>
               <div style={styles.infoCard}>
-                <div style={styles.infoIconBox}>📍</div>
+                <div style={styles.infoIconBox}><ContactIcon name="location" /></div>
                 <div>
                   <div style={styles.infoTitle}>Clinic Address</div>
                   <div style={styles.infoValue}>
@@ -95,7 +121,7 @@ const Contact = () => {
               </div>
 
               <div style={styles.infoCard}>
-                <div style={styles.infoIconBox}>📞</div>
+                <div style={styles.infoIconBox}><ContactIcon name="phone" /></div>
                 <div>
                   <div style={styles.infoTitle}>Phone Number</div>
                   <a href="tel:+919876543210" style={styles.infoLink}>+91 98765 43210</a>
@@ -103,7 +129,7 @@ const Contact = () => {
               </div>
 
               <div style={styles.infoCard}>
-                <div style={styles.infoIconBox}>📧</div>
+                <div style={styles.infoIconBox}><ContactIcon name="mail" /></div>
                 <div>
                   <div style={styles.infoTitle}>Email Address</div>
                   <a href="mailto:info@homeoease.com" style={styles.infoLink}>info@homeoease.com</a>
@@ -130,7 +156,9 @@ const Contact = () => {
             <div style={styles.formBox}>
               {submitted ? (
                 <div style={styles.successBox}>
-                  <div style={styles.successIcon}>✅</div>
+                  <div style={styles.successIconWrap}>
+                    <ContactIcon name="success" />
+                  </div>
                   <div style={styles.successTitle}>Message Sent Successfully!</div>
                   <div style={styles.successDesc}>
                     Thank you for reaching out! We have received your message

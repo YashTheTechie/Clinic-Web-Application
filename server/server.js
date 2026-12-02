@@ -19,12 +19,15 @@ const adminRoutes = require('./routes/adminRoutes');
 const appointmentRoutes = require('./routes/appointmentRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
 const contactRoutes = require('./routes/contactRoutes');
+const mediVaultRoutes = require('./routes/mediVaultRoutes');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/appointments', appointmentRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/contacts', contactRoutes);
+app.use('/api/medivault', mediVaultRoutes);
+
 // Base route
 app.get('/', (req, res) => {
   res.json({ message: 'HomeoEase Clinic API is running!' });

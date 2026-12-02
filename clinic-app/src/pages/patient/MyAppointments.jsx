@@ -31,10 +31,12 @@ const styles = {
   infoRow: { display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '8px', fontSize: '14px', color: '#666' },
   infoIcon: { fontSize: '16px' },
   divider: { height: '1px', background: '#f0f0f0', margin: '16px 0' },
-  btnRow: { display: 'flex', gap: '8px', flexWrap: 'wrap' },
+  btnRow: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' },
   viewBtn: { display: 'inline-block', padding: '8px 16px', background: '#f0faf5', color: '#1a6b4a', border: '1px solid #d4eddf', borderRadius: '8px', fontSize: '13px', fontWeight: '600', textDecoration: 'none' },
   updateBtn: { padding: '8px 16px', background: '#fff8e6', color: '#b07800', border: '1px solid #f4d58d', borderRadius: '8px', fontSize: '13px', fontWeight: '600', cursor: 'pointer', fontFamily: 'inherit' },
   cancelBtn: { padding: '8px 16px', background: '#fff0f0', color: '#cc0000', border: '1px solid #ffcccc', borderRadius: '8px', fontSize: '13px', fontWeight: '600', cursor: 'pointer', fontFamily: 'inherit' },
+  reviewBtn: { padding: '8px 16px', background: '#1a6b4a', color: 'white', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '600', cursor: 'pointer', fontFamily: 'inherit' },
+  reviewedBadge: { fontSize: '13px', fontWeight: '600', color: '#1a6b4a' },
   bookBtn: { display: 'inline-block', padding: '10px 24px', background: '#1a6b4a', color: 'white', borderRadius: '10px', fontSize: '14px', fontWeight: '600', textDecoration: 'none' },
   emptyState: { textAlign: 'center', padding: '60px 0' },
   emptyIcon: { fontSize: '56px', marginBottom: '16px' },
@@ -56,6 +58,12 @@ const styles = {
   modalConfirm: (color) => ({ padding: '10px 20px', background: color, color: 'white', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: '700', cursor: 'pointer', fontFamily: 'inherit' }),
   slotFullMsg: { fontSize: '13px', color: '#cc0000', marginBottom: '12px', padding: '10px', background: '#fff0f0', borderRadius: '8px' },
   label: { display: 'block', fontSize: '13px', fontWeight: '600', color: '#444', marginBottom: '6px' },
+
+  // Review modal
+  anonNote: { fontSize: '13px', color: '#1a6b4a', background: '#f0faf5', padding: '10px 12px', borderRadius: '8px', marginBottom: '16px' },
+  starRow: { display: 'flex', gap: '6px', marginBottom: '16px' },
+  star: (active) => ({ fontSize: '36px', cursor: 'pointer', color: active ? '#f5a623' : '#d9d9d9', lineHeight: 1, userSelect: 'none' }),
+  reviewError: { fontSize: '13px', color: '#cc0000', marginBottom: '12px' },
 };
 
 const slots = [
@@ -83,8 +91,19 @@ const MyAppointments = () => {
   const [slotFullMsg, setSlotFullMsg] = useState('');
   const [updating, setUpdating] = useState(false);
 
+  // Review modal
+  const [reviewedIds, setReviewedIds] = useState([]);
+  const [showReview, setShowReview] = useState(false);
+  const [reviewApptId, setReviewApptId] = useState(null);
+  const [rating, setRating] = useState(0);
+  const [hoverRating, setHoverRating] = useState(0);
+  const [comment, setComment] = useState('');
+  const [reviewError, setReviewError] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
+
   useEffect(() => {
     fetchAppointments();
+    fetchReviewedIds();
   }, []);
 
   const fetchAppointments = async () => {
@@ -95,6 +114,15 @@ const MyAppointments = () => {
       console.error('Fetch error:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchReviewedIds = async () => {
+    try {
+      const res = await axiosInstance.get('/reviews/mine');
+      setReviewedIds(Array.isArray(res.data) ? res.data : []);
+    } catch (err) {
+      console.error('Reviewed fetch error:', err);
     }
   };
 
@@ -155,6 +183,36 @@ const MyAppointments = () => {
       }
     } finally {
       setUpdating(false);
+    }
+  };
+
+  // Review
+  const openReview = (id) => {
+    setReviewApptId(id);
+    setRating(0);
+    setHoverRating(0);
+    setComment('');
+    setReviewError('');
+    setShowReview(true);
+  };
+
+  const handleSubmitReview = async () => {
+    if (!rating) { setReviewError('Please select a star rating.'); return; }
+    if (!comment.trim()) { setReviewError('Please write your feedback.'); return; }
+    setReviewError('');
+    setSubmittingReview(true);
+    try {
+      await axiosInstance.post('/reviews', {
+        appointmentId: reviewApptId,
+        rating,
+        comment,
+      });
+      setReviewedIds((prev) => [...prev, reviewApptId]);
+      setShowReview(false);
+    } catch (err) {
+      setReviewError(err.response?.data?.message || 'Could not submit review.');
+    } finally {
+      setSubmittingReview(false);
     }
   };
 
@@ -243,6 +301,57 @@ const MyAppointments = () => {
         </div>
       )}
 
+      {/* Review Modal */}
+      {showReview && (
+        <div style={styles.overlay}>
+          <div style={styles.modal}>
+            <div style={styles.modalTitle}>How was your visit?</div>
+            <div style={styles.anonNote}>
+              🔒 Your review is posted anonymously. Your name is never shown.
+            </div>
+
+            <label style={styles.label}>Your Rating</label>
+            <div style={styles.starRow}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <span
+                  key={n}
+                  style={styles.star(n <= (hoverRating || rating))}
+                  onClick={() => setRating(n)}
+                  onMouseEnter={() => setHoverRating(n)}
+                  onMouseLeave={() => setHoverRating(0)}
+                >
+                  ★
+                </span>
+              ))}
+            </div>
+
+            <label style={styles.label}>Your Feedback</label>
+            <textarea
+              style={styles.modalTextarea}
+              maxLength={500}
+              placeholder="Share your experience with the treatment..."
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+            />
+
+            {reviewError && <div style={styles.reviewError}>{reviewError}</div>}
+
+            <div style={styles.modalBtns}>
+              <button style={styles.modalCancel} onClick={() => setShowReview(false)}>
+                Cancel
+              </button>
+              <button
+                style={styles.modalConfirm('#1a6b4a')}
+                onClick={handleSubmitReview}
+                disabled={submittingReview}
+              >
+                {submittingReview ? 'Submitting...' : 'Submit Review'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <section style={styles.hero}>
         <span style={styles.tag}>My Health Journey</span>
         <h1 style={styles.heroTitle}>My Appointments</h1>
@@ -283,7 +392,10 @@ const MyAppointments = () => {
             <div style={styles.grid}>
               {filtered.map((appt) => {
                 const apptDate = appt.date?.split('T')[0] || '';
-                const isUpcoming = apptDate >= todayStr && appt.status?.toLowerCase() === 'pending';
+                const status = appt.status?.toLowerCase();
+                const isUpcoming = apptDate >= todayStr && status === 'pending';
+                const isAttended = status === 'attended';
+                const isReviewed = reviewedIds.includes(appt._id);
                 return (
                   <div key={appt._id} style={styles.card}>
                     <div style={styles.cardTop}>
@@ -323,6 +435,15 @@ const MyAppointments = () => {
                             Cancel
                           </button>
                         </>
+                      )}
+                      {isAttended && (
+                        isReviewed ? (
+                          <span style={styles.reviewedBadge}>✓ Review submitted</span>
+                        ) : (
+                          <button style={styles.reviewBtn} onClick={() => openReview(appt._id)}>
+                            ★ Write a Review
+                          </button>
+                        )
                       )}
                     </div>
                   </div>
