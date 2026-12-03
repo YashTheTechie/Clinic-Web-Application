@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 
 // Patient Pages
 import Home from './pages/patient/Home';
@@ -27,13 +27,17 @@ import AppointmentDetail from './pages/admin/AppointmentDetail';
 import AppointmentCalendar from './pages/admin/AppointmentCalendar';
 import History from './pages/admin/History';
 
-// Route Guards
+// Route Guards & Shared Widgets
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
+import ClinicChatbot from './components/ClinicChatbot';
 
-function App() {
+const AppRoutes = () => {
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
+
   return (
-    <Router>
+    <>
       <Routes>
         {/* Patient Routes */}
         <Route path="/" element={<Home />} />
@@ -70,6 +74,16 @@ function App() {
           </Route>
         </Route>
       </Routes>
+
+      {!isAdminRoute && <ClinicChatbot />}
+    </>
+  );
+};
+
+function App() {
+  return (
+    <Router>
+      <AppRoutes />
     </Router>
   );
 }

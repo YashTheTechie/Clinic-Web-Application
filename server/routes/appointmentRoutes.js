@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const {
   bookAppointment,
+  getSlotAvailability,
   getAllAppointments,
   getTodayAppointments,
   getAppointmentById,
@@ -17,6 +18,9 @@ const {
 const auth = require('../middleware/auth');
 const adminAuth = require('../middleware/adminAuth');
 const uploadPrescription = require('../middleware/upload');
+
+// Public route for live slot availability (used by chatbot & booking page)
+router.get('/availability', getSlotAvailability);
 
 // Patient routes
 router.post('/book', auth, bookAppointment);

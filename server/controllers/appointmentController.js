@@ -17,7 +17,11 @@ const bookAppointment = async (req, res) => {
     const { name, phone, email, age, gender, service, date, slot, issue, duration } = req.body;
 
     // Check slot limit - max 3 appointments per slot per date
-    const slotCount = await Appointment.countDocuments({ date, slot });
+    const slotCount = await Appointment.countDocuments({
+      date,
+      slot,
+      status: { $ne: 'Cancelled' },
+    });
     if (slotCount >= 3) {
       return res.status(400).json({
         message: `This time slot is fully booked for ${date}. Please select another time slot.`,
@@ -43,6 +47,63 @@ const bookAppointment = async (req, res) => {
       appointment,
     });
   } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+};
+
+// 1b. Get Live Slot Availability for a Given Date (Public - Chatbot & Booking)
+const getSlotAvailability = async (req, res) => {
+  try {
+    const { date } = req.query;
+    if (!date) {
+      return res.status(400).json({ message: 'Date query (YYYY-MM-DD) is required' });
+    }
+
+    const parsedDate = new Date(`${date}T00:00:00Z`);
+    if (Number.isNaN(parsedDate.getTime())) {
+      return res.status(400).json({ message: 'Invalid date format' });
+    }
+
+    // Clinic closed on Sundays (0 = Sunday)
+    if (parsedDate.getUTCDay() === 0) {
+      return res.status(200).json({
+        date,
+        isClosed: true,
+        reason: 'The clinic is closed on Sundays.',
+        slots: [],
+      });
+    }
+
+    const allSlots = [
+      '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM',
+      '12:00 PM', '12:30 PM', '1:00 PM', '1:30 PM',
+      '6:30 PM', '7:00 PM', '7:30 PM', '8:00 PM', '8:30 PM',
+    ];
+
+    const activeAppointments = await Appointment.find({
+      date,
+      status: { $ne: 'Cancelled' },
+    });
+
+    const MAX_PER_SLOT = 3;
+    const slots = allSlots.map((slot) => {
+      const booked = activeAppointments.filter((a) => a.slot === slot).length;
+      const available = Math.max(0, MAX_PER_SLOT - booked);
+      return {
+        slot,
+        booked,
+        available,
+        isFull: available === 0,
+      };
+    });
+
+    res.status(200).json({
+      date,
+      isClosed: false,
+      slots,
+    });
+  } catch (error) {
+    console.error('Error in getSlotAvailability:', error);
     res.status(500).json({ message: 'Server error', error: error.message });
   }
 };
@@ -293,6 +354,7 @@ const rescheduleAppointment = async (req, res) => {
     const slotCount = await Appointment.countDocuments({
       date,
       slot,
+      status: { $ne: 'Cancelled' },
       _id: { $ne: req.params.id },
     });
     if (slotCount >= 3) {
@@ -313,6 +375,7 @@ const rescheduleAppointment = async (req, res) => {
 // SINGLE EXPORT FOR ALL METHODS AT THE VERY BOTTOM
 module.exports = {
   bookAppointment,
+  getSlotAvailability,
   getAllAppointments,
   getTodayAppointments,
   getAppointmentById,
