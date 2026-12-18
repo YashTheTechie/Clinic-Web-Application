@@ -81,10 +81,46 @@ const appointmentSchema = new mongoose.Schema(
       default: '',
     },
     status: {
-  type: String,
-  enum: ['pending', 'confirmed', 'completed', 'cancelled', 'Attended', 'Cancelled'],
-  default: 'pending',
-},
+      type: String,
+      enum: ['pending', 'confirmed', 'completed', 'cancelled', 'Attended', 'Cancelled'],
+      default: 'pending',
+    },
+
+    // --- Payment Tracking Fields ---
+    consultationFee: {
+      type: Number,
+      default: 0, // 0 means doctor hasn't added the bill yet
+    },
+    medicineFee: {
+      type: Number,
+      default: 0,
+    },
+    feeNote: {
+      type: String,
+      default: '',
+    },
+    paymentMode: {
+      type: String,
+      enum: ['online', 'clinic'],
+      default: 'clinic',
+    },
+    paymentStatus: {
+      type: String,
+      enum: ['pending', 'paid', 'failed', 'refunded'],
+      default: 'pending',
+    },
+    razorpayOrderId: {
+      type: String,
+      default: '',
+    },
+    razorpayPaymentId: {
+      type: String,
+      default: '',
+    },
+    paidAt: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true }
 );

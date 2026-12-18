@@ -7,7 +7,8 @@ const styles = {
   welcomeTitle: { fontSize: '24px', fontWeight: '800', color: '#1a1a1a', marginBottom: '4px' },
   welcomeDesc: { fontSize: '15px', color: '#666' },
   statsGrid: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', marginBottom: '20px' },
-  statsGrid2: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', marginBottom: '32px' },
+  statsGrid2: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', marginBottom: '20px' },
+  statsGrid3: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', marginBottom: '32px' },
   statCard: (color) => ({
     background: 'white', borderRadius: '16px', padding: '24px',
     boxShadow: '0 2px 12px rgba(0,0,0,0.05)', borderLeft: `4px solid ${color}`,
@@ -33,12 +34,26 @@ const styles = {
     const s = status?.toLowerCase();
     const map = {
       attended: { color: '#065f46', bg: '#d1fae5' },
+      completed: { color: '#065f46', bg: '#d1fae5' },
       cancelled: { color: '#991b1b', bg: '#fee2e2' },
       pending: { color: '#92400e', bg: '#fef3c7' },
     };
     const c = map[s] || map.pending;
     return { display: 'inline-block', padding: '4px 12px', borderRadius: '99px', fontSize: '12px', fontWeight: '600', color: c.color, background: c.bg };
   },
+  payBadge: (label) => {
+    const map = {
+      Paid: { color: '#065f46', bg: '#d1fae5' },
+      Failed: { color: '#991b1b', bg: '#fee2e2' },
+      'Awaiting Bill': { color: '#4b5563', bg: '#f3f4f6' },
+      'Clinic Pending': { color: '#92400e', bg: '#fef3c7' },
+      Pending: { color: '#92400e', bg: '#fef3c7' },
+    };
+    const c = map[label] || map.Pending;
+    return { display: 'inline-block', padding: '4px 10px', borderRadius: '99px', fontSize: '12px', fontWeight: '600', color: c.color, background: c.bg };
+  },
+  payCell: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '4px' },
+  payAmount: { fontSize: '12px', color: '#555', fontWeight: '700' },
   viewBtn: { padding: '6px 14px', background: '#f0faf5', color: '#1a6b4a', border: '1px solid #d4eddf', borderRadius: '8px', fontSize: '13px', fontWeight: '600', cursor: 'pointer', textDecoration: 'none', display: 'inline-block' },
   avatar: { width: '34px', height: '34px', background: '#d4eddf', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1a6b4a', fontWeight: '700', fontSize: '14px' },
   nameCell: { display: 'flex', alignItems: 'center', gap: '10px' },
@@ -69,9 +84,28 @@ const CardIcon = ({ name }) => {
       return <svg {...props}><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></svg>;
     case 'globe':
       return <svg {...props}><circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></svg>;
+    case 'rupee':
+      return <svg {...props}><path d="M6 3h12" /><path d="M6 8h12" /><path d="m6 13 8.5 8" /><path d="M6 13h3" /><path d="M9 13c6.667 0 6.667-10 0-10" /></svg>;
+    case 'wallet':
+      return <svg {...props}><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" /><path d="M3 5v14a2 2 0 0 0 2 2h16v-5" /><path d="M18 12a2 2 0 0 0 0 4h4v-4Z" /></svg>;
     default:
       return null;
   }
+};
+
+const getApptTotal = (a) => Number(a.consultationFee || 0) + Number(a.medicineFee || 0);
+
+const getPaymentBadgeLabel = (a) => {
+  const total = getApptTotal(a);
+  if (a.paymentStatus === 'paid') return 'Paid';
+  if (a.paymentStatus === 'failed') return 'Failed';
+  if (total <= 0) return 'Awaiting Bill';
+  return a.paymentMode === 'clinic' ? 'Clinic Pending' : 'Pending';
+};
+
+const isCompletedStatus = (status) => {
+  const s = status?.toLowerCase();
+  return s === 'attended' || s === 'completed';
 };
 
 const Dashboard = () => {
@@ -82,6 +116,9 @@ const Dashboard = () => {
     attendedToday: 0,
     totalCancelled: 0,
     pendingTotal: 0,
+    todayRevenue: 0,
+    monthRevenue: 0,
+    pendingPayments: 0,
   });
   const [todayAppts, setTodayAppts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -106,10 +143,32 @@ const Dashboard = () => {
         const allData = await allRes.json();
         const allAppts = Array.isArray(allData) ? allData : [];
 
-        const todayStr = new Date().toLocaleDateString('en-CA');
+        const now = new Date();
+        const todayStr = now.toLocaleDateString('en-CA');
+        const currentMonth = now.getMonth();
+        const currentYear = now.getFullYear();
+
         const todayList = allAppts.filter((a) => {
           const d = a.date?.includes('T') ? a.date.split('T')[0] : a.date;
           return d === todayStr;
+        });
+
+        let todayRevenue = 0;
+        let monthRevenue = 0;
+        let pendingPayments = 0;
+
+        allAppts.forEach((a) => {
+          const total = getApptTotal(a);
+          if (a.paymentStatus === 'paid' && a.paidAt) {
+            const paidDate = new Date(a.paidAt);
+            const paidStr = paidDate.toLocaleDateString('en-CA');
+            if (paidStr === todayStr) todayRevenue += total;
+            if (paidDate.getMonth() === currentMonth && paidDate.getFullYear() === currentYear) {
+              monthRevenue += total;
+            }
+          } else if (isCompletedStatus(a.status) && a.paymentStatus !== 'paid') {
+            pendingPayments += 1;
+          }
         });
 
         setTodayAppts(todayList);
@@ -117,9 +176,12 @@ const Dashboard = () => {
           totalPatients: statsData.totalPatients || 0,
           totalAppointments: allAppts.length,
           todayAppointments: todayList.length,
-          attendedToday: todayList.filter((a) => a.status === 'Attended').length,
+          attendedToday: todayList.filter((a) => isCompletedStatus(a.status)).length,
           totalCancelled: statsData.totalCancelled || 0,
-          pendingTotal: allAppts.filter((a) => a.status === 'Pending').length,
+          pendingTotal: allAppts.filter((a) => a.status?.toLowerCase() === 'pending').length,
+          todayRevenue,
+          monthRevenue,
+          pendingPayments,
         });
       } catch (err) {
         console.error('Dashboard fetch error:', err);
@@ -140,6 +202,12 @@ const Dashboard = () => {
     { label: 'Today Appointments', num: stats.todayAppointments, icon: 'clock', color: '#8b5cf6', footer: new Date().toLocaleDateString('en-IN'), path: '/admin/calendar' },
     { label: 'Attended Today', num: stats.attendedToday, icon: 'check', color: '#10b981', footer: 'Completed today', path: '/admin/history' },
     { label: 'Total Cancelled', num: stats.totalCancelled, icon: 'cancel', color: '#ef4444', footer: 'All time', path: '/admin/appointments' },
+  ];
+
+  const row3 = [
+    { label: "Today's Collection", num: `₹${stats.todayRevenue.toLocaleString('en-IN')}`, icon: 'rupee', color: '#059669', footer: 'Paid today', path: '/admin/history' },
+    { label: "This Month's Revenue", num: `₹${stats.monthRevenue.toLocaleString('en-IN')}`, icon: 'wallet', color: '#0f766e', footer: new Date().toLocaleString('en-IN', { month: 'long', year: 'numeric' }), path: '/admin/history' },
+    { label: 'Pending Payments', num: stats.pendingPayments, icon: 'pending', color: '#d97706', footer: 'Attended but unpaid', path: '/admin/history' },
   ];
 
   return (
@@ -175,6 +243,19 @@ const Dashboard = () => {
         ))}
       </div>
 
+      <div style={styles.statsGrid3}>
+        {row3.map((s) => (
+          <Link key={s.label} to={s.path} style={styles.statCard(s.color)}>
+            <div style={styles.statTop}>
+              <span style={styles.statLabel}>{s.label}</span>
+              <div style={styles.statIcon(s.color)}><CardIcon name={s.icon} /></div>
+            </div>
+            <div style={styles.statNum}>{loading ? '...' : s.num}</div>
+            <div style={styles.statFooter}>{s.footer}</div>
+          </Link>
+        ))}
+      </div>
+
       <div style={styles.section}>
         <div style={styles.sectionTop}>
           <span style={styles.sectionTitle}>Today's Appointments</span>
@@ -192,12 +273,16 @@ const Dashboard = () => {
                 <th style={styles.th}>Service</th>
                 <th style={styles.th}>Time Slot</th>
                 <th style={styles.th}>Status</th>
+                <th style={styles.th}>Payment</th>
                 <th style={styles.th}>Action</th>
               </tr>
             </thead>
             <tbody>
               {todayAppts.map((appt) => {
                 const apptId = appt._id || appt.id;
+                const completed = isCompletedStatus(appt.status);
+                const total = getApptTotal(appt);
+                const payLabel = getPaymentBadgeLabel(appt);
                 return (
                   <tr key={apptId}>
                     <td style={styles.td}>
@@ -214,6 +299,16 @@ const Dashboard = () => {
                       <span style={styles.badge(appt.status)}>
                         {appt.status || 'Pending'}
                       </span>
+                    </td>
+                    <td style={styles.td}>
+                      {completed ? (
+                        <div style={styles.payCell}>
+                          <span style={styles.payBadge(payLabel)}>{payLabel}</span>
+                          {total > 0 && <span style={styles.payAmount}>₹{total}</span>}
+                        </div>
+                      ) : (
+                        <span style={{ color: '#bbb' }}>—</span>
+                      )}
                     </td>
                     <td style={styles.td}>
                       <Link to={`/admin/appointments/${apptId}`} style={styles.viewBtn}>
