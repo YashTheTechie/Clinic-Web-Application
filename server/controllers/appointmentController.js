@@ -1,6 +1,7 @@
 // controllers/appointmentController.js
 const Appointment = require('../models/Appointment');
 const cloudinary = require('../config/cloudinary');
+const sendEmail = require('../utils/sendEmail');
 
 const uploadToCloudinary = (buffer) =>
   new Promise((resolve, reject) => {
@@ -10,6 +11,20 @@ const uploadToCloudinary = (buffer) =>
     );
     stream.end(buffer);
   });
+
+// Helper: Format appointment date nicely for emails
+const formatEmailDate = (dateStr) => {
+  if (!dateStr) return 'N/A';
+  const parsed = new Date(`${dateStr.split('T')[0]}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return dateStr;
+  return parsed.toLocaleDateString('en-IN', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+};
 
 // 1. Book Appointment (Patient)
 const bookAppointment = async (req, res) => {
@@ -41,6 +56,68 @@ const bookAppointment = async (req, res) => {
       issue,
       duration,
     });
+
+    // Send instant booking confirmation email (non-blocking for booking success)
+    const recipientEmail = appointment.email || req.patient?.email;
+    console.log('Booking email check -> recipientEmail:', recipientEmail);
+
+    if (recipientEmail) {
+      try {
+        const formattedDate = formatEmailDate(appointment.date);
+        const apptRef = appointment._id.toString().slice(-8).toUpperCase();
+
+        await sendEmail({
+          to: recipientEmail,
+          subject: `Appointment Confirmed – HomeoEase Clinic (${formattedDate} at ${appointment.slot})`,
+          text: `Hi ${appointment.name}, your appointment at HomeoEase Clinic is confirmed.\n\nAppointment ID: ${apptRef}\nService: ${appointment.service}\nDate: ${formattedDate}\nTime Slot: ${appointment.slot}\nDoctor: Dr. Priyanka Singh\nLocation: Chembur Camp, Mumbai - 400074\n\nIf you need to reschedule or cancel, please visit your My Appointments dashboard.`,
+          html: `
+            <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px; color: #1a1a1a;">
+              <h2 style="color: #1a6b4a; margin: 0 0 8px;">Appointment Confirmed</h2>
+              <p style="font-size: 14px; color: #4b5563; margin: 0 0 20px;">
+                Hi <strong>${appointment.name}</strong>, your appointment with <strong>Dr. Priyanka Singh</strong> at HomeoEase Clinic has been successfully booked.
+              </p>
+
+              <div style="background: #f0faf5; border: 1px solid #d4eddf; border-radius: 10px; padding: 16px; margin-bottom: 20px;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                  <tr>
+                    <td style="padding: 6px 0; color: #6b7280; width: 140px;">Appointment ID</td>
+                    <td style="padding: 6px 0; font-weight: 700;">${apptRef}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 6px 0; color: #6b7280;">Service</td>
+                    <td style="padding: 6px 0; font-weight: 700;">${appointment.service}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 6px 0; color: #6b7280;">Date</td>
+                    <td style="padding: 6px 0; font-weight: 700;">${formattedDate}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 6px 0; color: #6b7280;">Time Slot</td>
+                    <td style="padding: 6px 0; font-weight: 700;">${appointment.slot}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 6px 0; color: #6b7280;">Location</td>
+                    <td style="padding: 6px 0;">Chembur Camp, Mumbai - 400074</td>
+                  </tr>
+                </table>
+              </div>
+
+              <p style="font-size: 13px; color: #4b5563; line-height: 1.6; margin: 0 0 12px;">
+                Need to reschedule or cancel? Log in to your HomeoEase Clinic account and visit <strong>My Appointments</strong>.
+              </p>
+              <p style="font-size: 12px; color: #9ca3af; margin: 16px 0 0; border-top: 1px solid #f0f0f0; padding-top: 12px;">
+                Please arrive 10 minutes before your scheduled slot. — HomeoEase Clinic
+              </p>
+            </div>
+          `,
+        });
+        console.log('Booking confirmation email sent to:', recipientEmail);
+      } catch (emailErr) {
+        console.error('Booking confirmation email failed:', emailErr.message);
+      }
+    } else {
+      console.warn('No email found for appointment:', appointment._id);
+    }
 
     res.status(201).json({
       message: 'Appointment booked successfully',

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
@@ -24,6 +24,11 @@ const styles = {
   formRow: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' },
   label: { display: 'block', fontSize: '13px', fontWeight: '600', color: '#444', marginBottom: '6px' },
   input: { width: '100%', padding: '12px 16px', border: '1.5px solid #e0e0e0', borderRadius: '10px', fontSize: '15px', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' },
+  otpInput: {
+    width: '100%', padding: '14px 16px', border: '1.5px solid #1a6b4a', borderRadius: '10px',
+    fontSize: '24px', fontWeight: '800', letterSpacing: '10px', textAlign: 'center',
+    outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', color: '#1a6b4a', background: '#f8fdfb',
+  },
   select: { width: '100%', padding: '12px 16px', border: '1.5px solid #e0e0e0', borderRadius: '10px', fontSize: '15px', outline: 'none', fontFamily: 'inherit', background: 'white', boxSizing: 'border-box' },
   passwordBox: { position: 'relative' },
   eyeBtn: { position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', fontSize: '16px', color: '#999' },
@@ -31,7 +36,11 @@ const styles = {
   loginRow: { textAlign: 'center', fontSize: '14px', color: '#666', marginTop: '16px' },
   loginLink: { color: '#1a6b4a', fontWeight: '700', textDecoration: 'none' },
   errorBox: { background: '#fff0f0', border: '1px solid #ffcccc', borderRadius: '10px', padding: '12px 16px', marginBottom: '16px' },
-  errorText: { fontSize: '14px', color: '#cc0000' },
+  errorText: { fontSize: '14px', color: '#cc0000', margin: 0 },
+  infoBox: { background: '#f0faf5', border: '1px solid #cce8d9', borderRadius: '10px', padding: '12px 16px', marginBottom: '16px' },
+  infoText: { fontSize: '14px', color: '#1a6b4a', margin: 0 },
+  resendRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '16px', fontSize: '14px', color: '#666' },
+  textBtn: { background: 'none', border: 'none', color: '#1a6b4a', fontWeight: '700', cursor: 'pointer', fontSize: '14px', padding: 0, fontFamily: 'inherit' },
   successBox: { background: '#f0faf5', borderRadius: '16px', padding: '40px', textAlign: 'center' },
   successIcon: { fontSize: '56px', marginBottom: '16px' },
   successTitle: { fontSize: '22px', fontWeight: '700', color: '#1a6b4a', marginBottom: '8px' },
@@ -43,19 +52,35 @@ const Register = () => {
     fullName: '', email: '', phone: '', age: '',
     gender: '', password: '', confirmPassword: '',
   });
+  const [step, setStep] = useState('details'); // 'details' | 'otp'
+  const [pendingEmail, setPendingEmail] = useState('');
+  const [otp, setOtp] = useState('');
+  const [resendCooldown, setResendCooldown] = useState(0);
+
   const [showPass, setShowPass] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
   const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
   const [submitted, setSubmitted] = useState(false);
+
   const { login } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setTimeout(() => setResendCooldown((prev) => prev - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setInfo('');
+
     if (form.password !== form.confirmPassword) {
       setError('Passwords do not match. Please try again.');
       return;
@@ -64,6 +89,7 @@ const Register = () => {
       setError('Password must be at least 6 characters long.');
       return;
     }
+
     setLoading(true);
     try {
       const res = await axiosInstance.post('/auth/register', {
@@ -74,13 +100,68 @@ const Register = () => {
         gender: form.gender,
         password: form.password,
       });
-      login(res.data.token, res.data.patient);
-      setSubmitted(true);
-      setTimeout(() => navigate('/'), 2000);
+
+      if (res.data.requiresOtp) {
+        setPendingEmail(res.data.email || form.email);
+        setOtp('');
+        setStep('otp');
+        setInfo(res.data.message || 'A 6-digit OTP has been sent to your email.');
+        setResendCooldown(30);
+      } else {
+        login(res.data.token, res.data.patient);
+        setSubmitted(true);
+        setTimeout(() => navigate('/'), 2000);
+      }
     } catch (err) {
       setError(err.response?.data?.message || 'Registration failed. Please try again.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    setError('');
+    setInfo('');
+
+    const trimmedOtp = otp.trim();
+    if (trimmedOtp.length !== 6) {
+      setError('Please enter the 6-digit OTP sent to your email.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await axiosInstance.post('/auth/verify-register-otp', {
+        email: pendingEmail,
+        otp: trimmedOtp,
+      });
+      login(res.data.token, res.data.patient);
+      setSubmitted(true);
+      setTimeout(() => navigate('/'), 2000);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Invalid or expired OTP. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (resendCooldown > 0 || resending) return;
+    setError('');
+    setInfo('');
+    setResending(true);
+    try {
+      const res = await axiosInstance.post('/auth/resend-otp', {
+        email: pendingEmail,
+        purpose: 'register',
+      });
+      setInfo(res.data.message || 'A new OTP has been sent to your email.');
+      setResendCooldown(30);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to resend OTP. Please try again.');
+    } finally {
+      setResending(false);
     }
   };
 
@@ -103,13 +184,13 @@ const Register = () => {
             <div style={styles.stepList}>
               {[
                 'Fill in your basic personal details',
-                'Create a secure password for your account',
+                'Verify your email with a 6-digit OTP',
                 'Book your first appointment instantly',
                 'Track your health journey online',
-              ].map((step, i) => (
+              ].map((s, i) => (
                 <div key={i} style={styles.stepItem}>
                   <div style={styles.stepNum}>{i + 1}</div>
-                  <div style={styles.stepText}>{step}</div>
+                  <div style={styles.stepText}>{s}</div>
                 </div>
               ))}
             </div>
@@ -119,11 +200,81 @@ const Register = () => {
             {submitted ? (
               <div style={styles.successBox}>
                 <div style={styles.successIcon}>🎉</div>
-                <div style={styles.successTitle}>Account Created Successfully!</div>
+                <div style={styles.successTitle}>Account Verified & Created!</div>
                 <div style={styles.successDesc}>
                   Welcome to HomeoEase! Redirecting you to home page...
                 </div>
               </div>
+            ) : step === 'otp' ? (
+              <>
+                <h2 style={styles.formTitle}>Verify Your Email</h2>
+                <p style={styles.formDesc}>
+                  Enter the 6-digit OTP sent to <strong>{pendingEmail}</strong>.
+                </p>
+
+                {error && (
+                  <div style={styles.errorBox}>
+                    <p style={styles.errorText}>{error}</p>
+                  </div>
+                )}
+
+                {info && (
+                  <div style={styles.infoBox}>
+                    <p style={styles.infoText}>{info}</p>
+                  </div>
+                )}
+
+                <form onSubmit={handleVerifyOtp}>
+                  <div style={styles.formGroup}>
+                    <label style={styles.label}>6-Digit OTP</label>
+                    <input
+                      style={styles.otpInput}
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      placeholder="••••••"
+                      value={otp}
+                      onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                      autoFocus
+                      required
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    style={{ ...styles.submitBtn, opacity: loading ? 0.7 : 1 }}
+                    disabled={loading}
+                  >
+                    {loading ? 'Verifying...' : 'Verify & Complete Registration'}
+                  </button>
+
+                  <div style={styles.resendRow}>
+                    <button
+                      type="button"
+                      style={{ ...styles.textBtn, color: '#666' }}
+                      onClick={() => { setStep('details'); setError(''); setInfo(''); }}
+                    >
+                      ← Change details
+                    </button>
+                    <button
+                      type="button"
+                      style={{
+                        ...styles.textBtn,
+                        opacity: resendCooldown > 0 || resending ? 0.5 : 1,
+                        cursor: resendCooldown > 0 || resending ? 'not-allowed' : 'pointer',
+                      }}
+                      onClick={handleResendOtp}
+                      disabled={resendCooldown > 0 || resending}
+                    >
+                      {resending
+                        ? 'Sending...'
+                        : resendCooldown > 0
+                        ? `Resend OTP in ${resendCooldown}s`
+                        : 'Resend OTP'}
+                    </button>
+                  </div>
+                </form>
+              </>
             ) : (
               <>
                 <h2 style={styles.formTitle}>Patient Registration</h2>
@@ -188,7 +339,7 @@ const Register = () => {
                   </div>
 
                   <button type="submit" style={{ ...styles.submitBtn, opacity: loading ? 0.7 : 1 }} disabled={loading}>
-                    {loading ? 'Creating Account...' : 'Create Account'}
+                    {loading ? 'Sending OTP...' : 'Continue & Verify Email'}
                   </button>
 
                   <div style={styles.loginRow}>

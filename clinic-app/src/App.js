@@ -15,6 +15,7 @@ import MediVault from './pages/patient/MediVault';
 // Auth Pages
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
+import ForgotPassword from './pages/auth/ForgotPassword';
 
 // Admin Pages
 import Patients from './pages/admin/Patients';
@@ -57,6 +58,7 @@ const AppRoutes = () => {
         {/* Auth Routes */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
 
         {/* Admin Auth */}
         <Route path="/admin/login" element={<AdminLogin />} />
