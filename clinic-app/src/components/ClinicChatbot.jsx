@@ -3,229 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import axiosInstance from '../utils/axiosInstance';
 import { useAuth } from '../context/AuthContext';
 import { printPrescriptionSheet } from '../utils/printPrescription';
-
-const styles = {
-  floatingBtn: {
-    position: 'fixed',
-    bottom: '24px',
-    right: '24px',
-    width: '58px',
-    height: '58px',
-    borderRadius: '50%',
-    background: '#1a6b4a',
-    color: 'white',
-    border: 'none',
-    boxShadow: '0 8px 24px rgba(26, 107, 74, 0.35)',
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 1200,
-    transition: 'transform 0.2s ease',
-  },
-  chatWindow: {
-    position: 'fixed',
-    bottom: '94px',
-    right: '24px',
-    width: '400px',
-    maxWidth: 'calc(100vw - 32px)',
-    height: '580px',
-    maxHeight: 'calc(100vh - 120px)',
-    background: 'white',
-    borderRadius: '20px',
-    boxShadow: '0 16px 48px rgba(0, 0, 0, 0.16)',
-    border: '1px solid #e5ece8',
-    display: 'flex',
-    flexDirection: 'column',
-    overflow: 'hidden',
-    zIndex: 1200,
-    fontFamily: 'Plus Jakarta Sans, sans-serif',
-  },
-  header: {
-    background: '#1a6b4a',
-    color: 'white',
-    padding: '15px 18px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  headerLeft: { display: 'flex', alignItems: 'center', gap: '10px' },
-  botAvatar: {
-    width: '36px',
-    height: '36px',
-    borderRadius: '50%',
-    background: 'rgba(255,255,255,0.16)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  headerTitle: { fontSize: '15px', fontWeight: '700', lineHeight: '1.2' },
-  headerSub: {
-    fontSize: '11.5px',
-    color: '#c2e5d3',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '5px',
-    marginTop: '2px',
-  },
-  onlineDot: {
-    width: '7px',
-    height: '7px',
-    borderRadius: '50%',
-    background: '#4ade80',
-    display: 'inline-block',
-  },
-  headerActions: { display: 'flex', alignItems: 'center', gap: '6px' },
-  menuBtn: {
-    background: 'rgba(255,255,255,0.14)',
-    border: 'none',
-    color: 'white',
-    fontSize: '11px',
-    fontWeight: '600',
-    padding: '5px 9px',
-    borderRadius: '6px',
-    cursor: 'pointer',
-    fontFamily: 'inherit',
-  },
-  closeBtn: {
-    background: 'none',
-    border: 'none',
-    color: 'white',
-    cursor: 'pointer',
-    padding: '4px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  messagesArea: {
-    flex: 1,
-    padding: '16px',
-    overflowY: 'auto',
-    background: '#f9fafb',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '12px',
-  },
-  botBubble: {
-    alignSelf: 'flex-start',
-    maxWidth: '90%',
-    background: 'white',
-    border: '1px solid #e6ede9',
-    borderRadius: '16px 16px 16px 4px',
-    padding: '12px 14px',
-    fontSize: '13.5px',
-    lineHeight: '1.6',
-    color: '#1f2937',
-    boxShadow: '0 1px 4px rgba(0,0,0,0.03)',
-    whiteSpace: 'pre-line',
-  },
-  userBubble: {
-    alignSelf: 'flex-end',
-    maxWidth: '82%',
-    background: '#1a6b4a',
-    color: 'white',
-    borderRadius: '16px 16px 4px 16px',
-    padding: '10px 14px',
-    fontSize: '13.5px',
-    lineHeight: '1.5',
-  },
-  optionsWrap: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: '6px',
-    marginTop: '10px',
-  },
-  optionChip: (variant = 'default') => ({
-    padding: '6px 11px',
-    borderRadius: '8px',
-    fontSize: '12px',
-    fontWeight: '600',
-    cursor: 'pointer',
-    fontFamily: 'inherit',
-    border:
-      variant === 'danger'
-        ? '1px solid #fecaca'
-        : variant === 'primary'
-        ? '1px solid #1a6b4a'
-        : '1px solid #bfe3cf',
-    background:
-      variant === 'danger'
-        ? '#fef2f2'
-        : variant === 'primary'
-        ? '#1a6b4a'
-        : '#f0faf5',
-    color:
-      variant === 'danger'
-        ? '#b91c1c'
-        : variant === 'primary'
-        ? 'white'
-        : '#1a6b4a',
-  }),
-  infoCardBtn: {
-    width: '100%',
-    textAlign: 'left',
-    padding: '9px 11px',
-    marginTop: '6px',
-    borderRadius: '10px',
-    border: '1px solid #d4eddf',
-    background: '#f7fcf9',
-    cursor: 'pointer',
-    fontFamily: 'inherit',
-    display: 'block',
-  },
-  quickChips: {
-    padding: '9px 12px',
-    background: 'white',
-    borderTop: '1px solid #f0f0f0',
-    display: 'flex',
-    gap: '6px',
-    overflowX: 'auto',
-    flexShrink: 0,
-  },
-  chip: {
-    padding: '6px 11px',
-    borderRadius: '99px',
-    border: '1px solid #d4eddf',
-    background: '#f0faf5',
-    color: '#1a6b4a',
-    fontSize: '11.5px',
-    fontWeight: '600',
-    whiteSpace: 'nowrap',
-    cursor: 'pointer',
-    fontFamily: 'inherit',
-  },
-  inputRow: {
-    padding: '11px 14px',
-    background: 'white',
-    borderTop: '1px solid #ececec',
-    display: 'flex',
-    gap: '8px',
-    alignItems: 'center',
-  },
-  input: {
-    flex: 1,
-    padding: '10px 14px',
-    border: '1.5px solid #e0e0e0',
-    borderRadius: '99px',
-    fontSize: '13.5px',
-    fontFamily: 'inherit',
-    outline: 'none',
-  },
-  sendBtn: {
-    width: '38px',
-    height: '38px',
-    borderRadius: '50%',
-    background: '#1a6b4a',
-    color: 'white',
-    border: 'none',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    cursor: 'pointer',
-    flexShrink: 0,
-  },
-};
+import './ClinicChatbot.css';
 
 const SERVICE_CATALOG = [
   {
@@ -368,7 +146,6 @@ const ClinicChatbot = () => {
       phone: patient?.phone || '',
     };
 
-    // Case A: User clicked "Book [Slot]" directly from Live Slot Availability
     if (preselectedDate && preselectedSlot) {
       setFlow({
         type: 'book',
@@ -385,7 +162,6 @@ const ClinicChatbot = () => {
       return;
     }
 
-    // Case B: User clicked "Book This Service" from Services Catalog
     if (preselectedService) {
       setFlow({
         type: 'book',
@@ -403,7 +179,6 @@ const ClinicChatbot = () => {
       return;
     }
 
-    // Case C: Standard Step 1
     setFlow({ type: 'book', step: 'service', data: baseData });
     appendBot({
       text: 'Let’s book your appointment! Step 1 of 5:\nSelect the health concern or service you need:',
@@ -419,7 +194,6 @@ const ClinicChatbot = () => {
 
     if (step === 'service') {
       const nextData = { ...data, service: userText };
-      // If date & slot were already preselected from Live Slots, skip straight to ageGender
       if (nextData.date && nextData.slot) {
         setFlow({ type: 'book', step: 'ageGender', data: nextData });
         appendBot({
@@ -824,7 +598,7 @@ const ClinicChatbot = () => {
             value: `quickbook|${targetDate}|${s.slot}`,
           })),
           {
-            label: targetDate === getLocalISODate(0) ? `Check Tomorrow` : `Check Today`,
+            label: targetDate === getLocalISODate(0) ? 'Check Tomorrow' : 'Check Today',
             value: targetDate === getLocalISODate(0) ? `slots_${getLocalISODate(1)}` : `slots_${getLocalISODate(0)}`,
             variant: 'primary',
           },
@@ -838,21 +612,18 @@ const ClinicChatbot = () => {
   const handleGeneralIntent = async (rawQuery) => {
     const q = rawQuery.toLowerCase().trim();
 
-    // Direct quick-book trigger from slot chip: quickbook|YYYY-MM-DD|10:00 AM
     if (rawQuery.startsWith('quickbook|')) {
       const [, datePart, slotPart] = rawQuery.split('|');
       startBookingFlow(null, datePart, slotPart);
       return;
     }
 
-    // Direct service book trigger from service card: bookservice|Skin & Hair Disorders
     if (rawQuery.startsWith('bookservice|')) {
       const [, serviceName] = rawQuery.split('|');
       startBookingFlow(serviceName);
       return;
     }
 
-    // Direct date slot check trigger: slots_YYYY-MM-DD
     if (rawQuery.startsWith('slots_')) {
       const targetDate = rawQuery.replace('slots_', '');
       await showLiveSlotsForDate(targetDate);
@@ -1060,11 +831,11 @@ const ClinicChatbot = () => {
   return (
     <>
       {isOpen && (
-        <div style={styles.chatWindow}>
+        <div className="cb-window" role="dialog" aria-label="HomeoEase Smart Assistant">
           {/* Header */}
-          <div style={styles.header}>
-            <div style={styles.headerLeft}>
-              <div style={styles.botAvatar}>
+          <div className="cb-header">
+            <div className="cb-header-left">
+              <div className="cb-bot-avatar">
                 <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 8V4H8" />
                   <rect width="16" height="12" x="4" y="8" rx="2" />
@@ -1075,18 +846,24 @@ const ClinicChatbot = () => {
                 </svg>
               </div>
               <div>
-                <div style={styles.headerTitle}>HomeoEase Smart Assistant</div>
-                <div style={styles.headerSub}>
-                  <span style={styles.onlineDot} /> Services, Slots & Automated Care
+                <div className="cb-header-title">HomeoEase Smart Assistant</div>
+                <div className="cb-header-sub">
+                  <span className="cb-online-dot" /> Services, Slots &amp; Automated Care
                 </div>
               </div>
             </div>
-            <div style={styles.headerActions}>
-              <button style={styles.menuBtn} onClick={resetConversation} title="Main menu">
+            <div className="cb-header-actions">
+              <button
+                type="button"
+                className="cb-menu-btn"
+                onClick={resetConversation}
+                title="Main menu"
+              >
                 Menu
               </button>
               <button
-                style={styles.closeBtn}
+                type="button"
+                className="cb-close-btn"
                 onClick={() => setIsOpen(false)}
                 aria-label="Close assistant"
               >
@@ -1099,53 +876,49 @@ const ClinicChatbot = () => {
           </div>
 
           {/* Messages */}
-          <div style={styles.messagesArea}>
+          <div className="cb-messages-area">
             {messages.map((m) =>
               m.sender === 'user' ? (
-                <div key={m.id} style={styles.userBubble}>
+                <div key={m.id} className="cb-user-bubble">
                   {m.text}
                 </div>
               ) : (
-                <div key={m.id} style={styles.botBubble}>
+                <div key={m.id} className="cb-bot-bubble">
                   <div>{m.text}</div>
 
                   {/* Interactive Service Cards */}
                   {m.serviceCards && (
-                    <div style={{ marginTop: '6px' }}>
+                    <div className="cb-card-list">
                       {m.serviceCards.map((srv) => (
                         <button
                           key={srv.name}
-                          style={styles.infoCardBtn}
+                          type="button"
+                          className="cb-info-card-btn"
                           onClick={() =>
                             handleSend(`bookservice|${srv.name}`, `Book: ${srv.name}`)
                           }
                         >
-                          <div style={{ fontWeight: '700', color: '#1a6b4a', fontSize: '12.5px' }}>
-                            {srv.name} →
-                          </div>
-                          <div style={{ fontSize: '11.5px', color: '#555', marginTop: '2px' }}>
-                            {srv.desc}
-                          </div>
+                          <div className="cb-card-btn-title">{srv.name} →</div>
+                          <div className="cb-card-btn-desc">{srv.desc}</div>
                         </button>
                       ))}
                     </div>
                   )}
 
-                  {/* Selectable Appointment Cards (for Cancel / Reschedule) */}
+                  {/* Selectable Appointment Cards */}
                   {m.appointmentChoices && (
-                    <div style={{ marginTop: '6px' }}>
+                    <div className="cb-card-list">
                       {m.appointmentChoices.map((appt) => (
                         <button
                           key={appt._id}
-                          style={styles.infoCardBtn}
+                          type="button"
+                          className="cb-info-card-btn"
                           onClick={() =>
                             handleSend(appt._id, `${appt.service} (${appt.date} • ${appt.slot})`)
                           }
                         >
-                          <div style={{ fontWeight: '700', color: '#1a6b4a', fontSize: '12.5px' }}>
-                            {appt.service}
-                          </div>
-                          <div style={{ fontSize: '11.5px', color: '#555', marginTop: '2px' }}>
+                          <div className="cb-card-btn-title">{appt.service}</div>
+                          <div className="cb-card-btn-desc">
                             {appt.date} at {appt.slot} • ID: {appt._id.slice(-6).toUpperCase()}
                           </div>
                         </button>
@@ -1155,11 +928,12 @@ const ClinicChatbot = () => {
 
                   {/* Interactive Workflow Chips */}
                   {m.options && (
-                    <div style={styles.optionsWrap}>
+                    <div className="cb-options-wrap">
                       {m.options.map((opt) => (
                         <button
                           key={opt.label}
-                          style={styles.optionChip(opt.variant)}
+                          type="button"
+                          className={`cb-option-chip ${opt.variant || ''}`}
                           onClick={() => handleSend(opt.value, opt.label)}
                         >
                           {opt.label}
@@ -1170,9 +944,10 @@ const ClinicChatbot = () => {
 
                   {/* Direct Prescription PDF Print Action */}
                   {m.pdfAppt && (
-                    <div style={styles.optionsWrap}>
+                    <div className="cb-options-wrap">
                       <button
-                        style={styles.optionChip('primary')}
+                        type="button"
+                        className="cb-option-chip primary"
                         onClick={() =>
                           printPrescriptionSheet({
                             patientName: m.pdfAppt.name,
@@ -1195,9 +970,10 @@ const ClinicChatbot = () => {
 
                   {/* Optional Navigation Link */}
                   {m.navAction && (
-                    <div style={styles.optionsWrap}>
+                    <div className="cb-options-wrap">
                       <button
-                        style={styles.optionChip('default')}
+                        type="button"
+                        className="cb-option-chip"
                         onClick={() => {
                           setIsOpen(false);
                           navigate(m.navAction.path);
@@ -1211,19 +987,25 @@ const ClinicChatbot = () => {
               )
             )}
             {typing && (
-              <div style={{ ...styles.botBubble, color: '#6b7280', fontStyle: 'italic' }}>
-                Checking clinic records...
+              <div className="cb-bot-bubble cb-typing-bubble">
+                <span>Checking clinic records</span>
+                <span className="cb-typing-dots" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </span>
               </div>
             )}
             <div ref={bottomRef} />
           </div>
 
           {/* Quick Action Bar */}
-          <div style={styles.quickChips}>
+          <div className="cb-quick-chips">
             {QUICK_PROMPTS.map((chip) => (
               <button
                 key={chip}
-                style={styles.chip}
+                type="button"
+                className="cb-chip"
                 onClick={() => {
                   setFlow(null);
                   handleSend(chip);
@@ -1236,14 +1018,14 @@ const ClinicChatbot = () => {
 
           {/* Input Box */}
           <form
-            style={styles.inputRow}
+            className="cb-input-row"
             onSubmit={(e) => {
               e.preventDefault();
               handleSend();
             }}
           >
             <input
-              style={styles.input}
+              className="cb-input"
               type="text"
               placeholder={
                 flow
@@ -1253,7 +1035,7 @@ const ClinicChatbot = () => {
               value={input}
               onChange={(e) => setInput(e.target.value)}
             />
-            <button type="submit" style={styles.sendBtn} aria-label="Send message">
+            <button type="submit" className="cb-send-btn" aria-label="Send message">
               <svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
                 <line x1="22" y1="2" x2="11" y2="13" />
                 <polygon points="22 2 15 22 11 13 2 9 22 2" />
@@ -1265,7 +1047,8 @@ const ClinicChatbot = () => {
 
       {/* Floating Toggle Button */}
       <button
-        style={styles.floatingBtn}
+        type="button"
+        className="cb-floating-btn"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label="Open HomeoEase Smart Assistant"
         title="HomeoEase Smart Assistant"

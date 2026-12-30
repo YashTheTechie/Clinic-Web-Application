@@ -67,6 +67,19 @@ const HomeIcon = ({ name, size = 24 }) => {
           <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
         </svg>
       );
+    case 'check':
+      return (
+        <svg {...props}>
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      );
+    case 'arrow':
+      return (
+        <svg {...props}>
+          <line x1="5" y1="12" x2="19" y2="12" />
+          <polyline points="12 5 19 12 12 19" />
+        </svg>
+      );
     default:
       return null;
   }
@@ -96,16 +109,22 @@ const stats = [
 
 const StatCard = ({ label, end, suffix }) => {
   const [count, setCount] = useState(0);
+
   useEffect(() => {
     let start = 0;
     const increment = end / (2000 / 16);
     const timer = setInterval(() => {
       start += increment;
-      if (start >= end) { setCount(end); clearInterval(timer); }
-      else setCount(Math.floor(start));
+      if (start >= end) {
+        setCount(end);
+        clearInterval(timer);
+      } else {
+        setCount(Math.floor(start));
+      }
     }, 16);
     return () => clearInterval(timer);
   }, [end]);
+
   return (
     <div className="stat-card">
       <div className="stat-number">{count.toLocaleString()}{suffix}</div>
@@ -123,28 +142,43 @@ const Home = () => {
       <section className="hero-section">
         <div className="container">
           <div className="hero-grid">
-            <div className="hero-content">
-              <span className="hero-badge">Natural Healing - Trusted Care</span>
+            <div className="hero-content fade-in-up">
+              <span className="hero-badge">
+                <span className="hero-badge-dot" />
+                Natural Healing · Trusted Care
+              </span>
               <h1 className="hero-title">
                 Heal Naturally with <span className="text-primary">HomeoEase</span> Clinic
               </h1>
               <p className="hero-desc">
                 Experience the power of classical homeopathy. We treat the root cause,
-                not just the symptoms - bringing lasting relief through safe, gentle,
+                not just the symptoms — bringing lasting relief through safe, gentle,
                 and effective natural medicine.
               </p>
               <div className="hero-buttons">
-                <Link to="/book-appointment" className="btn-primary">Book Appointment</Link>
+                <Link to="/book-appointment" className="btn-primary btn-with-icon">
+                  <span>Book Appointment</span>
+                  <HomeIcon name="arrow" size={18} />
+                </Link>
                 <Link to="/services" className="btn-secondary">Our Services</Link>
               </div>
               <div className="hero-badges">
-                <span className="trust-badge">15 Plus Years Experience</span>
-                <span className="trust-badge">5000 Plus Patients</span>
-                <span className="trust-badge">Natural and Safe</span>
+                <span className="trust-badge">
+                  <span className="trust-icon"><HomeIcon name="check" size={14} /></span>
+                  15+ Years Experience
+                </span>
+                <span className="trust-badge">
+                  <span className="trust-icon"><HomeIcon name="check" size={14} /></span>
+                  5,000+ Patients
+                </span>
+                <span className="trust-badge">
+                  <span className="trust-icon"><HomeIcon name="check" size={14} /></span>
+                  Natural &amp; Safe
+                </span>
               </div>
             </div>
 
-            <div className="hero-image-wrapper">
+            <div className="hero-image-wrapper fade-in-up" style={{ animationDelay: '0.12s' }}>
               <div className="hero-image-box">
                 <img
                   src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=600&q=80"
@@ -153,19 +187,7 @@ const Home = () => {
                 />
               </div>
               <div className="hero-floating-card">
-                <div
-                  className="floating-icon"
-                  style={{
-                    color: '#1a6b4a',
-                    background: '#e6f4ed',
-                    width: '44px',
-                    height: '44px',
-                    borderRadius: '12px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
+                <div className="floating-icon">
                   <HomeIcon name="award" size={22} />
                 </div>
                 <div>
@@ -200,10 +222,14 @@ const Home = () => {
             </p>
           </div>
           <div className="services-grid">
-            {services.map((service) => (
-              <div key={service.title} className="service-card">
-                <div className="service-icon" style={{ color: '#1a6b4a' }}>
-                  <HomeIcon name={service.icon} size={26} />
+            {services.map((service, index) => (
+              <div
+                key={service.title}
+                className="service-card fade-in-up"
+                style={{ animationDelay: `${index * 0.06}s` }}
+              >
+                <div className="service-icon">
+                  <HomeIcon name={service.icon} size={24} />
                 </div>
                 <h3 className="service-title">{service.title}</h3>
                 <p className="service-desc">{service.desc}</p>
@@ -224,12 +250,16 @@ const Home = () => {
             <h2 className="section-title">What Our Patients Say</h2>
           </div>
           <div className="reviews-grid">
-            {reviews.map((review) => (
-              <div key={review.name} className="review-card">
-                <div className="stars">
+            {reviews.map((review, index) => (
+              <div
+                key={review.name}
+                className="review-card fade-in-up"
+                style={{ animationDelay: `${index * 0.08}s` }}
+              >
+                <div className="stars" aria-label={`${review.rating} out of 5 stars`}>
                   {'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}
                 </div>
-                <p className="review-comment">{review.comment}</p>
+                <p className="review-comment">"{review.comment}"</p>
                 <div className="reviewer">
                   <div className="reviewer-avatar">{review.name[0]}</div>
                   <div>
@@ -253,7 +283,10 @@ const Home = () => {
           <p className="cta-desc">
             Book your appointment today and take the first step towards natural, lasting health.
           </p>
-          <Link to="/book-appointment" className="btn-accent">Book Appointment Now</Link>
+          <Link to="/book-appointment" className="btn-accent btn-with-icon">
+            <span>Book Appointment Now</span>
+            <HomeIcon name="arrow" size={18} />
+          </Link>
         </div>
       </section>
 

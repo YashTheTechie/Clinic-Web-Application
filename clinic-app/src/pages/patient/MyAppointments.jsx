@@ -3,98 +3,20 @@ import { Link } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import axiosInstance from '../../utils/axiosInstance';
-
-const styles = {
-  pageWrapper: { minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'Plus Jakarta Sans, sans-serif' },
-  container: { maxWidth: '1200px', margin: '0 auto', padding: '0 24px', width: '100%' },
-  hero: { background: '#f0faf5', padding: '60px 24px', textAlign: 'center' },
-  tag: { fontSize: '13px', fontWeight: '600', color: '#1a6b4a', textTransform: 'uppercase', letterSpacing: '0.08em' },
-  heroTitle: { fontSize: '38px', fontWeight: '800', color: '#1a1a1a', margin: '8px 0 12px' },
-  heroDesc: { fontSize: '16px', color: '#666', maxWidth: '500px', margin: '0 auto' },
-  section: { padding: '60px 0', background: 'white', flex: 1 },
-  tabRow: { display: 'flex', gap: '8px', marginBottom: '28px', flexWrap: 'wrap' },
-  tab: (active) => ({ padding: '8px 20px', borderRadius: '99px', fontSize: '14px', fontWeight: '600', border: '1.5px solid', cursor: 'pointer', borderColor: active ? '#1a6b4a' : '#e0e0e0', background: active ? '#1a6b4a' : 'white', color: active ? 'white' : '#666', fontFamily: 'inherit' }),
-  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' },
-  card: { background: 'white', border: '1px solid #eee', borderRadius: '16px', padding: '24px', boxShadow: '0 2px 12px rgba(0,0,0,0.05)' },
-  cardTop: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', marginBottom: '16px' },
-  serviceName: { fontSize: '17px', fontWeight: '700', color: '#1a1a1a' },
-  badgeGroup: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px', flexShrink: 0 },
-  badge: (status) => {
-    const s = status?.toLowerCase();
-    const map = {
-      attended: { color: '#065f46', bg: '#d1fae5' },
-      completed: { color: '#065f46', bg: '#d1fae5' },
-      cancelled: { color: '#991b1b', bg: '#fee2e2' },
-      pending: { color: '#92400e', bg: '#fef3c7' },
-    };
-    const c = map[s] || map.pending;
-    return { display: 'inline-block', padding: '4px 12px', borderRadius: '99px', fontSize: '12px', fontWeight: '600', color: c.color, background: c.bg };
-  },
-  payBadge: (label) => {
-    const map = {
-      Paid: { color: '#065f46', bg: '#d1fae5' },
-      Failed: { color: '#991b1b', bg: '#fee2e2' },
-      'Awaiting Bill': { color: '#4b5563', bg: '#f3f4f6' },
-      'Clinic Pending': { color: '#92400e', bg: '#fef3c7' },
-      Pending: { color: '#92400e', bg: '#fef3c7' },
-    };
-    const c = map[label] || map.Pending;
-    return { display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '3px 10px', borderRadius: '99px', fontSize: '11px', fontWeight: '700', color: c.color, background: c.bg };
-  },
-  infoRow: { display: 'flex', gap: '9px', alignItems: 'center', marginBottom: '8px', fontSize: '14px', color: '#666' },
-  infoIconWrap: { color: '#1a6b4a', display: 'flex', alignItems: 'center', flexShrink: 0 },
-  billStrip: (isPaid) => ({
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    background: isPaid ? '#f0faf5' : '#f9fafb',
-    border: `1px solid ${isPaid ? '#bbf7d0' : '#eef2f0'}`,
-    borderRadius: '10px',
-    padding: '10px 14px',
-    marginTop: '12px',
-    fontSize: '13px',
-    fontWeight: '600',
-    color: isPaid ? '#065f46' : '#374151',
-  }),
-  divider: { height: '1px', background: '#f0f0f0', margin: '16px 0' },
-  btnRow: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' },
-  viewBtn: { display: 'inline-block', padding: '8px 16px', background: '#f0faf5', color: '#1a6b4a', border: '1px solid #d4eddf', borderRadius: '8px', fontSize: '13px', fontWeight: '600', textDecoration: 'none' },
-  payBtn: { display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '8px 16px', background: '#1a6b4a', color: 'white', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '700', textDecoration: 'none' },
-  updateBtn: { padding: '8px 16px', background: '#fff8e6', color: '#b07800', border: '1px solid #f4d58d', borderRadius: '8px', fontSize: '13px', fontWeight: '600', cursor: 'pointer', fontFamily: 'inherit' },
-  cancelBtn: { padding: '8px 16px', background: '#fff0f0', color: '#cc0000', border: '1px solid #ffcccc', borderRadius: '8px', fontSize: '13px', fontWeight: '600', cursor: 'pointer', fontFamily: 'inherit' },
-  reviewBtn: { padding: '8px 16px', background: '#1a6b4a', color: 'white', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '600', cursor: 'pointer', fontFamily: 'inherit' },
-  reviewedBadge: { fontSize: '13px', fontWeight: '600', color: '#1a6b4a', display: 'inline-flex', alignItems: 'center', gap: '4px' },
-  bookBtn: { display: 'inline-block', padding: '10px 24px', background: '#1a6b4a', color: 'white', borderRadius: '10px', fontSize: '14px', fontWeight: '600', textDecoration: 'none' },
-  emptyState: { textAlign: 'center', padding: '60px 0', display: 'flex', flexDirection: 'column', alignItems: 'center' },
-  emptyIconWrap: { width: '64px', height: '64px', borderRadius: '50%', background: '#f0faf5', color: '#1a6b4a', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' },
-  emptyTitle: { fontSize: '20px', fontWeight: '700', color: '#666', marginBottom: '8px' },
-  emptyDesc: { fontSize: '15px', color: '#999', marginBottom: '24px' },
-  loadingState: { textAlign: 'center', padding: '60px 0', color: '#999', fontSize: '16px' },
-  topRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '12px' },
-
-  // Overlay
-  overlay: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 },
-  modal: { background: 'white', borderRadius: '20px', padding: '36px', maxWidth: '460px', width: '90%', boxShadow: '0 20px 60px rgba(0,0,0,0.2)' },
-  modalTitle: { fontSize: '20px', fontWeight: '800', color: '#1a1a1a', marginBottom: '8px' },
-  modalDesc: { fontSize: '14px', color: '#666', marginBottom: '20px', lineHeight: '1.6' },
-  modalInput: { width: '100%', padding: '12px 16px', border: '1.5px solid #e0e0e0', borderRadius: '10px', fontSize: '14px', fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box', marginBottom: '16px' },
-  modalSelect: { width: '100%', padding: '12px 16px', border: '1.5px solid #e0e0e0', borderRadius: '10px', fontSize: '14px', fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box', background: 'white', marginBottom: '16px' },
-  modalTextarea: { width: '100%', padding: '12px 16px', border: '1.5px solid #e0e0e0', borderRadius: '10px', fontSize: '14px', fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box', resize: 'vertical', minHeight: '100px', marginBottom: '16px' },
-  modalBtns: { display: 'flex', gap: '10px', justifyContent: 'flex-end' },
-  modalCancel: { padding: '10px 20px', background: '#f4f4f4', color: '#666', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: '600', cursor: 'pointer', fontFamily: 'inherit' },
-  modalConfirm: (color) => ({ padding: '10px 20px', background: color, color: 'white', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: '700', cursor: 'pointer', fontFamily: 'inherit' }),
-  slotFullMsg: { fontSize: '13px', color: '#cc0000', marginBottom: '12px', padding: '10px', background: '#fff0f0', borderRadius: '8px' },
-  label: { display: 'block', fontSize: '13px', fontWeight: '600', color: '#444', marginBottom: '6px' },
-
-  // Review modal
-  anonNote: { display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#1a6b4a', background: '#f0faf5', padding: '10px 12px', borderRadius: '8px', marginBottom: '16px' },
-  starRow: { display: 'flex', gap: '6px', marginBottom: '16px' },
-  star: (active) => ({ fontSize: '36px', cursor: 'pointer', color: active ? '#f5a623' : '#d9d9d9', lineHeight: 1, userSelect: 'none' }),
-  reviewError: { fontSize: '13px', color: '#cc0000', marginBottom: '12px' },
-};
+import './MyAppointments.css';
 
 const Icon = ({ name, size = 15 }) => {
-  const props = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', style: { flexShrink: 0 } };
+  const props = {
+    width: size,
+    height: size,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    style: { flexShrink: 0 },
+  };
   switch (name) {
     case 'calendar':
       return <svg {...props}><rect width="18" height="18" x="3" y="4" rx="2" /><line x1="16" x2="16" y1="2" y2="6" /><line x1="8" x2="8" y1="2" y2="6" /><line x1="3" x2="21" y1="10" y2="10" /></svg>;
@@ -130,6 +52,7 @@ const MyAppointments = () => {
   const [showCancel, setShowCancel] = useState(false);
   const [cancelId, setCancelId] = useState(null);
   const [cancelReason, setCancelReason] = useState('');
+  const [cancelError, setCancelError] = useState('');
   const [cancelling, setCancelling] = useState(false);
 
   // Update modal
@@ -187,17 +110,26 @@ const MyAppointments = () => {
   });
 
   // Cancel
-  const openCancel = (id) => { setCancelId(id); setCancelReason(''); setShowCancel(true); };
+  const openCancel = (id) => {
+    setCancelId(id);
+    setCancelReason('');
+    setCancelError('');
+    setShowCancel(true);
+  };
 
   const handleCancel = async () => {
-    if (!cancelReason.trim()) { alert('Please provide a reason for cancellation.'); return; }
+    if (!cancelReason.trim()) {
+      setCancelError('Please provide a reason for cancellation.');
+      return;
+    }
+    setCancelError('');
     setCancelling(true);
     try {
       await axiosInstance.patch(`/appointments/${cancelId}/cancel`, { reason: cancelReason });
       setShowCancel(false);
       fetchAppointments();
     } catch (err) {
-      alert(err.response?.data?.message || 'Cancellation failed.');
+      setCancelError(err.response?.data?.message || 'Cancellation failed.');
     } finally {
       setCancelling(false);
     }
@@ -213,7 +145,10 @@ const MyAppointments = () => {
   };
 
   const handleUpdate = async () => {
-    if (!newDate || !newSlot) { alert('Please select date and slot.'); return; }
+    if (!newDate || !newSlot) {
+      setSlotFullMsg('Please select both a date and a time slot.');
+      return;
+    }
     setSlotFullMsg('');
     setUpdating(true);
     try {
@@ -224,12 +159,7 @@ const MyAppointments = () => {
       setShowUpdate(false);
       fetchAppointments();
     } catch (err) {
-      const msg = err.response?.data?.message || 'Update failed.';
-      if (msg.includes('fully booked') || msg.includes('slot')) {
-        setSlotFullMsg(msg);
-      } else {
-        alert(msg);
-      }
+      setSlotFullMsg(err.response?.data?.message || 'Update failed.');
     } finally {
       setUpdating(false);
     }
@@ -268,31 +198,33 @@ const MyAppointments = () => {
   const getTodayDate = () => new Date().toISOString().split('T')[0];
 
   return (
-    <div style={styles.pageWrapper}>
+    <div className="page-wrapper">
       <Navbar />
 
       {/* Cancel Modal */}
       {showCancel && (
-        <div style={styles.overlay}>
-          <div style={styles.modal}>
-            <div style={styles.modalTitle}>Cancel Appointment</div>
-            <div style={styles.modalDesc}>
+        <div className="ma-overlay" onClick={() => setShowCancel(false)}>
+          <div className="ma-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="ma-modal-title">Cancel Appointment</div>
+            <div className="ma-modal-desc">
               Please tell us why you are cancelling this appointment.
               This will help us improve our services.
             </div>
-            <label style={styles.label}>Reason for Cancellation</label>
+            {cancelError && <div className="ma-modal-error">{cancelError}</div>}
+            <label className="ma-label">Reason for Cancellation</label>
             <textarea
-              style={styles.modalTextarea}
+              className="ma-modal-textarea"
               placeholder="e.g. Schedule conflict, feeling better, want to reschedule..."
               value={cancelReason}
-              onChange={(e) => setCancelReason(e.target.value)}
+              onChange={(e) => { setCancelReason(e.target.value); setCancelError(''); }}
             />
-            <div style={styles.modalBtns}>
-              <button style={styles.modalCancel} onClick={() => setShowCancel(false)}>
+            <div className="ma-modal-btns">
+              <button type="button" className="ma-modal-cancel" onClick={() => setShowCancel(false)}>
                 Keep Appointment
               </button>
               <button
-                style={styles.modalConfirm('#cc0000')}
+                type="button"
+                className="ma-modal-confirm danger"
                 onClick={handleCancel}
                 disabled={cancelling}
               >
@@ -305,27 +237,25 @@ const MyAppointments = () => {
 
       {/* Update Modal */}
       {showUpdate && (
-        <div style={styles.overlay}>
-          <div style={styles.modal}>
-            <div style={styles.modalTitle}>Reschedule Appointment</div>
-            <div style={styles.modalDesc}>
+        <div className="ma-overlay" onClick={() => setShowUpdate(false)}>
+          <div className="ma-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="ma-modal-title">Reschedule Appointment</div>
+            <div className="ma-modal-desc">
               Select a new date and time slot for your appointment.
               Maximum 5 appointments are allowed per slot.
             </div>
-            {slotFullMsg && (
-              <div style={styles.slotFullMsg}>{slotFullMsg}</div>
-            )}
-            <label style={styles.label}>New Date</label>
+            {slotFullMsg && <div className="ma-modal-error">{slotFullMsg}</div>}
+            <label className="ma-label">New Date</label>
             <input
-              style={styles.modalInput}
+              className="ma-modal-input"
               type="date"
               min={getTodayDate()}
               value={newDate}
               onChange={(e) => { setNewDate(e.target.value); setSlotFullMsg(''); }}
             />
-            <label style={styles.label}>New Time Slot</label>
+            <label className="ma-label">New Time Slot</label>
             <select
-              style={styles.modalSelect}
+              className="ma-modal-select"
               value={newSlot}
               onChange={(e) => { setNewSlot(e.target.value); setSlotFullMsg(''); }}
             >
@@ -334,12 +264,13 @@ const MyAppointments = () => {
                 <option key={s} value={s}>{s}</option>
               ))}
             </select>
-            <div style={styles.modalBtns}>
-              <button style={styles.modalCancel} onClick={() => setShowUpdate(false)}>
+            <div className="ma-modal-btns">
+              <button type="button" className="ma-modal-cancel" onClick={() => setShowUpdate(false)}>
                 Cancel
               </button>
               <button
-                style={styles.modalConfirm('#1a6b4a')}
+                type="button"
+                className="ma-modal-confirm"
                 onClick={handleUpdate}
                 disabled={updating}
               >
@@ -352,20 +283,20 @@ const MyAppointments = () => {
 
       {/* Review Modal */}
       {showReview && (
-        <div style={styles.overlay}>
-          <div style={styles.modal}>
-            <div style={styles.modalTitle}>How was your visit?</div>
-            <div style={styles.anonNote}>
+        <div className="ma-overlay" onClick={() => setShowReview(false)}>
+          <div className="ma-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="ma-modal-title">How was your visit?</div>
+            <div className="ma-anon-note">
               <Icon name="lock" size={14} />
               <span>Your review is posted anonymously. Your name is never shown.</span>
             </div>
 
-            <label style={styles.label}>Your Rating</label>
-            <div style={styles.starRow}>
+            <label className="ma-label">Your Rating</label>
+            <div className="ma-star-row">
               {[1, 2, 3, 4, 5].map((n) => (
                 <span
                   key={n}
-                  style={styles.star(n <= (hoverRating || rating))}
+                  className={`ma-star ${n <= (hoverRating || rating) ? 'active' : ''}`}
                   onClick={() => setRating(n)}
                   onMouseEnter={() => setHoverRating(n)}
                   onMouseLeave={() => setHoverRating(0)}
@@ -375,23 +306,24 @@ const MyAppointments = () => {
               ))}
             </div>
 
-            <label style={styles.label}>Your Feedback</label>
+            <label className="ma-label">Your Feedback</label>
             <textarea
-              style={styles.modalTextarea}
+              className="ma-modal-textarea"
               maxLength={500}
               placeholder="Share your experience with the treatment..."
               value={comment}
-              onChange={(e) => setComment(e.target.value)}
+              onChange={(e) => { setComment(e.target.value); setReviewError(''); }}
             />
 
-            {reviewError && <div style={styles.reviewError}>{reviewError}</div>}
+            {reviewError && <div className="ma-modal-error">{reviewError}</div>}
 
-            <div style={styles.modalBtns}>
-              <button style={styles.modalCancel} onClick={() => setShowReview(false)}>
+            <div className="ma-modal-btns">
+              <button type="button" className="ma-modal-cancel" onClick={() => setShowReview(false)}>
                 Cancel
               </button>
               <button
-                style={styles.modalConfirm('#1a6b4a')}
+                type="button"
+                className="ma-modal-confirm"
                 onClick={handleSubmitReview}
                 disabled={submittingReview}
               >
@@ -402,49 +334,67 @@ const MyAppointments = () => {
         </div>
       )}
 
-      <section style={styles.hero}>
-        <span style={styles.tag}>My Health Journey</span>
-        <h1 style={styles.heroTitle}>My Appointments</h1>
-        <p style={styles.heroDesc}>
-          Track all your appointments, bills, and prescriptions from Dr. Priyanka Singh.
-        </p>
+      <section className="ma-hero">
+        <div className="ma-container fade-in-up">
+          <span className="ma-tag">My Health Journey</span>
+          <h1 className="ma-hero-title">My Appointments</h1>
+          <p className="ma-hero-desc">
+            Track all your appointments, bills, and prescriptions from Dr. Priyanka Singh.
+          </p>
+        </div>
       </section>
 
-      <section style={styles.section}>
-        <div style={styles.container}>
-          <div style={styles.topRow}>
-            <div style={styles.tabRow}>
+      <section className="ma-section">
+        <div className="ma-container">
+          <div className="ma-top-row">
+            <div className="ma-tab-row">
               {['All', 'Upcoming', 'Attended', 'Cancelled'].map((t) => (
-                <button key={t} style={styles.tab(tab === t)} onClick={() => setTab(t)}>
+                <button
+                  key={t}
+                  type="button"
+                  className={`ma-tab ${tab === t ? 'active' : ''}`}
+                  onClick={() => setTab(t)}
+                >
                   {t}
                 </button>
               ))}
             </div>
-            <Link to="/book-appointment" style={styles.bookBtn}>
+            <Link to="/book-appointment" className="ma-book-btn">
               + Book New Appointment
             </Link>
           </div>
 
           {loading ? (
-            <div style={styles.loadingState}>Loading your appointments...</div>
+            <div className="ma-grid">
+              {[1, 2, 3].map((n) => (
+                <div key={n} className="ma-skeleton-card">
+                  <div className="ma-skel-line short" />
+                  <div className="ma-skel-line medium" />
+                  <div className="ma-skel-line full" />
+                  <div className="ma-skel-line medium" />
+                </div>
+              ))}
+            </div>
           ) : filtered.length === 0 ? (
-            <div style={styles.emptyState}>
-              <div style={styles.emptyIconWrap}>
+            <div className="ma-empty-state fade-in-up">
+              <div className="ma-empty-icon-wrap">
                 <Icon name="calendar" size={28} />
               </div>
-              <div style={styles.emptyTitle}>No appointments found</div>
-              <div style={styles.emptyDesc}>
-                {tab === 'All' ? 'You have not booked any appointments yet.' : `No ${tab.toLowerCase()} appointments found.`}
+              <div className="ma-empty-title">No appointments found</div>
+              <div className="ma-empty-desc">
+                {tab === 'All'
+                  ? 'You have not booked any appointments yet.'
+                  : `No ${tab.toLowerCase()} appointments found.`}
               </div>
-              <Link to="/book-appointment" style={styles.bookBtn}>
+              <Link to="/book-appointment" className="ma-book-btn">
                 Book Your First Appointment
               </Link>
             </div>
           ) : (
-            <div style={styles.grid}>
-              {filtered.map((appt) => {
+            <div className="ma-grid">
+              {filtered.map((appt, index) => {
                 const apptDate = appt.date?.split('T')[0] || '';
-                const status = appt.status?.toLowerCase();
+                const status = (appt.status || 'pending').toLowerCase();
                 const isUpcoming = apptDate >= todayStr && status === 'pending';
                 const isAttended = status === 'attended' || status === 'completed';
                 const isReviewed = reviewedIds.includes(appt._id);
@@ -464,14 +414,26 @@ const MyAppointments = () => {
                   ? 'Clinic Pending'
                   : 'Pending';
 
+                const payClass = isPaid
+                  ? 'paid'
+                  : isFailed
+                  ? 'failed'
+                  : !hasBill
+                  ? 'awaiting'
+                  : 'pending';
+
                 return (
-                  <div key={appt._id} style={styles.card}>
-                    <div style={styles.cardTop}>
-                      <div style={styles.serviceName}>{appt.service}</div>
-                      <div style={styles.badgeGroup}>
-                        <span style={styles.badge(appt.status)}>{appt.status || 'Pending'}</span>
+                  <div
+                    key={appt._id}
+                    className="ma-card fade-in-up"
+                    style={{ animationDelay: `${Math.min(index, 6) * 0.05}s` }}
+                  >
+                    <div className="ma-card-top">
+                      <div className="ma-service-name">{appt.service}</div>
+                      <div className="ma-badge-group">
+                        <span className={`ma-badge ${status}`}>{appt.status || 'Pending'}</span>
                         {isAttended && (
-                          <span style={styles.payBadge(payLabel)}>
+                          <span className={`ma-pay-badge ${payClass}`}>
                             {isPaid && <Icon name="check" size={11} />}
                             {payLabel}
                           </span>
@@ -479,60 +441,68 @@ const MyAppointments = () => {
                       </div>
                     </div>
 
-                    <div style={styles.infoRow}>
-                      <span style={styles.infoIconWrap}><Icon name="calendar" /></span>
-                      <span>{appt.date ? new Date(appt.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : 'N/A'}</span>
+                    <div className="ma-info-row">
+                      <span className="ma-info-icon-wrap"><Icon name="calendar" /></span>
+                      <span>
+                        {appt.date
+                          ? new Date(appt.date).toLocaleDateString('en-IN', {
+                              day: 'numeric',
+                              month: 'long',
+                              year: 'numeric',
+                            })
+                          : 'N/A'}
+                      </span>
                     </div>
-                    <div style={styles.infoRow}>
-                      <span style={styles.infoIconWrap}><Icon name="clock" /></span>
+                    <div className="ma-info-row">
+                      <span className="ma-info-icon-wrap"><Icon name="clock" /></span>
                       <span>{appt.slot}</span>
                     </div>
-                    <div style={styles.infoRow}>
-                      <span style={styles.infoIconWrap}><Icon name="user" /></span>
+                    <div className="ma-info-row">
+                      <span className="ma-info-icon-wrap"><Icon name="user" /></span>
                       <span>{appt.name}</span>
                     </div>
-                    <div style={styles.infoRow}>
-                      <span style={styles.infoIconWrap}><Icon name="phone" /></span>
+                    <div className="ma-info-row">
+                      <span className="ma-info-icon-wrap"><Icon name="phone" /></span>
                       <span>{appt.phone}</span>
                     </div>
 
                     {isAttended && hasBill && (
-                      <div style={styles.billStrip(isPaid)}>
+                      <div className={`ma-bill-strip ${isPaid ? 'paid' : ''}`}>
                         <span>{isPaid ? 'Total Paid' : 'Bill Amount'}</span>
                         <span>₹{totalAmount}</span>
                       </div>
                     )}
 
-                    <div style={styles.divider} />
+                    <div className="ma-divider" />
 
-                    <div style={styles.btnRow}>
-                      <Link to={`/my-appointments/${appt._id}`} style={styles.viewBtn}>
+                    <div className="ma-btn-row">
+                      <Link to={`/my-appointments/${appt._id}`} className="ma-view-btn">
                         View Details
                       </Link>
                       {isAttended && hasBill && !isPaid && (
-                        <Link to={`/my-appointments/${appt._id}`} style={styles.payBtn}>
+                        <Link to={`/my-appointments/${appt._id}`} className="ma-pay-btn">
                           <Icon name="card" size={14} />
                           Pay ₹{totalAmount}
                         </Link>
                       )}
                       {isUpcoming && (
                         <>
-                          <button style={styles.updateBtn} onClick={() => openUpdate(appt)}>
+                          <button type="button" className="ma-update-btn" onClick={() => openUpdate(appt)}>
                             Reschedule
                           </button>
-                          <button style={styles.cancelBtn} onClick={() => openCancel(appt._id)}>
+                          <button type="button" className="ma-cancel-btn" onClick={() => openCancel(appt._id)}>
                             Cancel
                           </button>
                         </>
                       )}
                       {isAttended && (
                         isReviewed ? (
-                          <span style={styles.reviewedBadge}>
+                          <span className="ma-reviewed-badge">
                             <Icon name="check" size={13} />
                             Review submitted
                           </span>
                         ) : (
-                          <button style={styles.reviewBtn} onClick={() => openReview(appt._id)}>
+                          <button type="button" className="ma-review-btn" onClick={() => openReview(appt._id)}>
                             ★ Write a Review
                           </button>
                         )

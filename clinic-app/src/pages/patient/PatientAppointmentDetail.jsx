@@ -5,200 +5,7 @@ import Footer from '../../components/Footer';
 import axiosInstance from '../../utils/axiosInstance';
 import PrescriptionFiles from '../../components/PrescriptionFiles';
 import { printPrescriptionSheet } from '../../utils/printPrescription';
-
-const styles = {
-  pageWrapper: { minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'Plus Jakarta Sans, sans-serif' },
-  container: { maxWidth: '900px', margin: '0 auto', padding: '0 24px' },
-  section: { padding: '60px 0', flex: 1, background: '#f9fafb' },
-  backBtn: { background: 'none', border: 'none', cursor: 'pointer', fontSize: '14px', color: '#1a6b4a', fontWeight: '600', fontFamily: 'inherit', padding: 0, marginBottom: '28px', display: 'inline-flex', alignItems: 'center', gap: '6px' },
-  card: { background: 'white', borderRadius: '16px', padding: '28px', boxShadow: '0 2px 12px rgba(0,0,0,0.05)', marginBottom: '20px' },
-  cardTitle: { fontSize: '17px', fontWeight: '700', color: '#1a1a1a', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid #f0f0f0' },
-  cardHeaderRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid #f0f0f0' },
-  pdfBtn: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '8px',
-    padding: '8px 16px',
-    background: '#1a6b4a',
-    color: 'white',
-    border: 'none',
-    borderRadius: '8px',
-    fontSize: '13px',
-    fontWeight: '700',
-    cursor: 'pointer',
-    fontFamily: 'inherit',
-  },
-  badge: (status) => {
-    const s = status?.toLowerCase();
-    const map = {
-      attended: { color: '#065f46', bg: '#d1fae5' },
-      completed: { color: '#065f46', bg: '#d1fae5' },
-      cancelled: { color: '#991b1b', bg: '#fee2e2' },
-      pending: { color: '#92400e', bg: '#fef3c7' },
-    };
-    const c = map[s] || map.pending;
-    return { display: 'inline-block', padding: '5px 16px', borderRadius: '99px', fontSize: '13px', fontWeight: '600', color: c.color, background: c.bg };
-  },
-  payBadge: (label) => {
-    const map = {
-      Paid: { color: '#065f46', bg: '#d1fae5' },
-      Failed: { color: '#991b1b', bg: '#fee2e2' },
-      'Awaiting Bill': { color: '#4b5563', bg: '#f3f4f6' },
-      'Clinic Pending': { color: '#92400e', bg: '#fef3c7' },
-      Pending: { color: '#92400e', bg: '#fef3c7' },
-    };
-    const c = map[label] || map.Pending;
-    return { display: 'inline-block', padding: '4px 14px', borderRadius: '99px', fontSize: '12px', fontWeight: '700', color: c.color, background: c.bg };
-  },
-  refreshBtn: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '5px',
-    padding: '5px 10px',
-    background: '#f3f4f6',
-    color: '#4b5563',
-    border: '1px solid #e5e7eb',
-    borderRadius: '8px',
-    fontSize: '12px',
-    fontWeight: '600',
-    cursor: 'pointer',
-    fontFamily: 'inherit',
-  },
-  awaitingBox: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: '12px',
-    background: '#f9fafb',
-    border: '1px dashed #d1d5db',
-    borderRadius: '12px',
-    padding: '18px',
-    color: '#4b5563',
-    fontSize: '14px',
-  },
-  breakdownBox: {
-    background: '#f9fafb',
-    border: '1px solid #eef2f0',
-    borderRadius: '12px',
-    padding: '16px 18px',
-    marginBottom: '18px',
-  },
-  breakdownRow: { display: 'flex', justifyContent: 'space-between', fontSize: '14px', color: '#444', marginBottom: '8px' },
-  breakdownTotal: { display: 'flex', justifyContent: 'space-between', fontSize: '16px', fontWeight: '800', color: '#1a1a1a', paddingTop: '10px', borderTop: '1px solid #e5e7eb', marginTop: '6px' },
-  feeNoteText: { fontSize: '12px', color: '#6b7280', marginTop: '10px', fontStyle: 'italic' },
-  payRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' },
-  payAmount: { fontSize: '28px', fontWeight: '800', color: '#1a1a1a' },
-  paySub: { fontSize: '13px', color: '#666', marginTop: '4px', maxWidth: '460px', lineHeight: '1.5' },
-  payBtnGroup: { display: 'flex', gap: '12px', flexWrap: 'wrap' },
-  payOnlineBtn: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '8px',
-    padding: '12px 22px',
-    background: '#1a6b4a',
-    color: 'white',
-    border: 'none',
-    borderRadius: '10px',
-    fontSize: '14px',
-    fontWeight: '700',
-    cursor: 'pointer',
-    fontFamily: 'inherit',
-  },
-  payClinicBtn: (selected) => ({
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '8px',
-    padding: '12px 22px',
-    background: selected ? '#e6f4ed' : 'white',
-    color: '#1a6b4a',
-    border: `1.5px solid ${selected ? '#1a6b4a' : '#d1d5db'}`,
-    borderRadius: '10px',
-    fontSize: '14px',
-    fontWeight: '700',
-    cursor: 'pointer',
-    fontFamily: 'inherit',
-  }),
-  clinicBanner: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '10px',
-    background: '#f0faf5',
-    border: '1px solid #bbf7d0',
-    color: '#065f46',
-    borderRadius: '10px',
-    padding: '12px 14px',
-    fontSize: '13px',
-    fontWeight: '500',
-    marginBottom: '16px',
-  },
-  receiptBox: { background: '#d1fae5', border: '1px solid #6ee7b7', borderRadius: '12px', padding: '18px' },
-  receiptGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' },
-  receiptLabel: { fontSize: '11px', color: '#047857', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '3px' },
-  receiptValue: { fontSize: '14px', color: '#064e3b', fontWeight: '700', wordBreak: 'break-all' },
-  receiptFooter: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginTop: '16px', paddingTop: '14px', borderTop: '1px solid #a7f3d0' },
-  payErrorBox: { display: 'flex', alignItems: 'center', gap: '10px', background: '#fff0f0', border: '1px solid #ffcccc', color: '#991b1b', borderRadius: '10px', padding: '12px 14px', fontSize: '13px', marginBottom: '16px' },
-  infoGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' },
-  infoItem: { background: '#f9fafb', borderRadius: '10px', padding: '12px 14px' },
-  infoLabel: { fontSize: '11px', color: '#999', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' },
-  infoValue: { fontSize: '14px', color: '#1a1a1a', fontWeight: '600' },
-  issueBox: { background: '#f9fafb', borderRadius: '12px', padding: '16px', lineHeight: '1.7', fontSize: '14px', color: '#444' },
-  chatThread: { display: 'flex', flexDirection: 'column', gap: '14px' },
-  leftBubble: {
-    alignSelf: 'flex-start',
-    maxWidth: '80%',
-    background: '#f0faf5',
-    border: '1px solid #d4eddf',
-    borderRadius: '16px 16px 16px 4px',
-    padding: '16px 18px',
-    lineHeight: '1.7',
-    fontSize: '14px',
-    color: '#1a3a2a',
-  },
-  senderTag: { fontSize: '12px', fontWeight: '700', color: '#1a6b4a', marginBottom: '6px' },
-  msgTime: { fontSize: '11px', color: '#6b8f7e', marginTop: '8px', textAlign: 'right' },
-  noPrescBox: { background: '#f9fafb', borderRadius: '12px', padding: '20px', textAlign: 'center', color: '#999', fontSize: '14px' },
-
-  // Action buttons
-  actionRow: { display: 'flex', gap: '12px', flexWrap: 'wrap', marginTop: '20px', paddingTop: '20px', borderTop: '1px solid #f0f0f0' },
-  rescheduleBtn: { padding: '10px 22px', background: '#fff8e6', color: '#b07800', border: '1px solid #f4d58d', borderRadius: '10px', fontSize: '14px', fontWeight: '600', cursor: 'pointer', fontFamily: 'inherit' },
-  cancelBtn: { padding: '10px 22px', background: '#fff0f0', color: '#cc0000', border: '1px solid #ffcccc', borderRadius: '10px', fontSize: '14px', fontWeight: '600', cursor: 'pointer', fontFamily: 'inherit' },
-
-  // Timeline
-  timeline: { display: 'flex', flexDirection: 'column' },
-  timelineItem: (done) => ({ display: 'flex', gap: '16px', alignItems: 'flex-start', opacity: done ? 1 : 0.45 }),
-  timelineDot: (done, isRed) => ({
-    width: '36px',
-    height: '36px',
-    borderRadius: '50%',
-    background: isRed ? '#fee2e2' : done ? '#1a6b4a' : '#e5e7eb',
-    color: isRed ? '#991b1b' : done ? 'white' : '#6b7280',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-    marginTop: '4px',
-  }),
-  timelineConnector: (done, isRed) => ({ width: '2px', height: '32px', background: isRed ? '#fca5a5' : done ? '#1a6b4a' : '#e5e7eb', margin: '4px 0 4px 17px' }),
-  timelineTitle: (isRed) => ({ fontSize: '15px', fontWeight: '700', color: isRed ? '#991b1b' : '#1a1a1a', marginBottom: '2px' }),
-  timelineDesc: { fontSize: '13px', color: '#999' },
-  timelineReason: { fontSize: '13px', color: '#cc0000', background: '#fff0f0', padding: '6px 10px', borderRadius: '6px', marginTop: '4px', display: 'inline-block' },
-
-  // Overlay
-  overlay: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 },
-  modal: { background: 'white', borderRadius: '20px', padding: '36px', maxWidth: '460px', width: '90%', boxShadow: '0 20px 60px rgba(0,0,0,0.2)' },
-  modalTitle: { fontSize: '20px', fontWeight: '800', color: '#1a1a1a', marginBottom: '8px' },
-  modalDesc: { fontSize: '14px', color: '#666', marginBottom: '20px', lineHeight: '1.6' },
-  label: { display: 'block', fontSize: '13px', fontWeight: '600', color: '#444', marginBottom: '6px' },
-  modalInput: { width: '100%', padding: '12px 16px', border: '1.5px solid #e0e0e0', borderRadius: '10px', fontSize: '14px', fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box', marginBottom: '16px' },
-  modalSelect: { width: '100%', padding: '12px 16px', border: '1.5px solid #e0e0e0', borderRadius: '10px', fontSize: '14px', fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box', background: 'white', marginBottom: '16px' },
-  modalTextarea: { width: '100%', padding: '12px 16px', border: '1.5px solid #e0e0e0', borderRadius: '10px', fontSize: '14px', fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box', resize: 'vertical', minHeight: '100px', marginBottom: '16px' },
-  modalBtns: { display: 'flex', gap: '10px', justifyContent: 'flex-end' },
-  modalCancelBtn: { padding: '10px 20px', background: '#f4f4f4', color: '#666', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: '600', cursor: 'pointer', fontFamily: 'inherit' },
-  modalConfirm: (color) => ({ padding: '10px 20px', background: color, color: 'white', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: '700', cursor: 'pointer', fontFamily: 'inherit' }),
-  slotFullMsg: { fontSize: '13px', color: '#cc0000', marginBottom: '12px', padding: '10px', background: '#fff0f0', borderRadius: '8px' },
-  loadingBox: { textAlign: 'center', padding: '80px 0', color: '#999', fontSize: '16px' },
-};
+import './PatientAppointmentDetail.css';
 
 const Icon = ({ name, size = 16 }) => {
   const props = {
@@ -258,6 +65,7 @@ const PatientAppointmentDetail = () => {
   // Cancel
   const [showCancel, setShowCancel] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
+  const [cancelError, setCancelError] = useState('');
   const [cancelling, setCancelling] = useState(false);
 
   // Reschedule
@@ -294,21 +102,28 @@ const PatientAppointmentDetail = () => {
   const isUpcoming = appt && appt.date?.split('T')[0] >= todayStr && appt.status?.toLowerCase() === 'pending';
 
   const handleCancel = async () => {
-    if (!cancelReason.trim()) { alert('Please provide a reason for cancellation.'); return; }
+    if (!cancelReason.trim()) {
+      setCancelError('Please provide a reason for cancellation.');
+      return;
+    }
+    setCancelError('');
     setCancelling(true);
     try {
       await axiosInstance.patch(`/appointments/${id}/cancel`, { reason: cancelReason });
       setShowCancel(false);
       fetchAppointment();
     } catch (err) {
-      alert(err.response?.data?.message || 'Cancellation failed.');
+      setCancelError(err.response?.data?.message || 'Cancellation failed.');
     } finally {
       setCancelling(false);
     }
   };
 
   const handleReschedule = async () => {
-    if (!newDate || !newSlot) { alert('Please select date and slot.'); return; }
+    if (!newDate || !newSlot) {
+      setSlotFullMsg('Please select both a date and a time slot.');
+      return;
+    }
     setSlotFullMsg('');
     setUpdating(true);
     try {
@@ -316,12 +131,7 @@ const PatientAppointmentDetail = () => {
       setShowReschedule(false);
       fetchAppointment();
     } catch (err) {
-      const msg = err.response?.data?.message || 'Update failed.';
-      if (msg.toLowerCase().includes('slot') || msg.toLowerCase().includes('booked')) {
-        setSlotFullMsg(msg);
-      } else {
-        alert(msg);
-      }
+      setSlotFullMsg(err.response?.data?.message || 'Update failed.');
     } finally {
       setUpdating(false);
     }
@@ -449,7 +259,7 @@ const PatientAppointmentDetail = () => {
 
     const win = window.open('', '_blank', 'width=720,height=800');
     if (!win) {
-      alert('Please allow popups to download your payment receipt.');
+      setPayError('Please allow popups in your browser to download the payment receipt.');
       return;
     }
 
@@ -515,22 +325,22 @@ const PatientAppointmentDetail = () => {
   };
 
   if (loading) return (
-    <div style={styles.pageWrapper}>
+    <div className="pad-page-wrapper">
       <Navbar />
-      <div style={styles.loadingBox}>Loading appointment details...</div>
+      <div className="pad-loading-box">Loading appointment details...</div>
       <Footer />
     </div>
   );
 
   if (!appt) return (
-    <div style={styles.pageWrapper}>
+    <div className="pad-page-wrapper">
       <Navbar />
-      <div style={styles.loadingBox}>Appointment not found.</div>
+      <div className="pad-loading-box">Appointment not found.</div>
       <Footer />
     </div>
   );
 
-  const statusLower = appt.status?.toLowerCase();
+  const statusLower = (appt.status || 'pending').toLowerCase();
   const isAttended = statusLower === 'attended' || statusLower === 'completed';
   const isCancelled = statusLower === 'cancelled';
 
@@ -551,6 +361,14 @@ const PatientAppointmentDetail = () => {
     : appt.paymentMode === 'clinic'
     ? 'Clinic Pending'
     : 'Pending';
+
+  const payBadgeClass = isPaid
+    ? 'paid'
+    : isPaymentFailed
+    ? 'failed'
+    : !hasBill
+    ? 'awaiting'
+    : 'pending';
 
   const messages = appt.prescriptionMessages || [];
   const hasLegacy = !!appt.prescription || (appt.prescriptionFiles && appt.prescriptionFiles.length > 0);
@@ -606,30 +424,32 @@ const PatientAppointmentDetail = () => {
   ];
 
   return (
-    <div style={styles.pageWrapper}>
+    <div className="pad-page-wrapper">
       <Navbar />
 
       {/* Cancel Modal */}
       {showCancel && (
-        <div style={styles.overlay}>
-          <div style={styles.modal}>
-            <div style={styles.modalTitle}>Cancel Appointment</div>
-            <div style={styles.modalDesc}>
+        <div className="pad-overlay" onClick={() => setShowCancel(false)}>
+          <div className="pad-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="pad-modal-title">Cancel Appointment</div>
+            <div className="pad-modal-desc">
               Please tell us why you are cancelling. This helps us improve our services.
             </div>
-            <label style={styles.label}>Reason for Cancellation</label>
+            {cancelError && <div className="pad-modal-error">{cancelError}</div>}
+            <label className="pad-label">Reason for Cancellation</label>
             <textarea
-              style={styles.modalTextarea}
+              className="pad-modal-textarea"
               placeholder="e.g. Schedule conflict, feeling better, want to reschedule..."
               value={cancelReason}
-              onChange={(e) => setCancelReason(e.target.value)}
+              onChange={(e) => { setCancelReason(e.target.value); setCancelError(''); }}
             />
-            <div style={styles.modalBtns}>
-              <button style={styles.modalCancelBtn} onClick={() => setShowCancel(false)}>
+            <div className="pad-modal-btns">
+              <button type="button" className="pad-modal-cancel-btn" onClick={() => setShowCancel(false)}>
                 Keep Appointment
               </button>
               <button
-                style={styles.modalConfirm('#cc0000')}
+                type="button"
+                className="pad-modal-confirm danger"
                 onClick={handleCancel}
                 disabled={cancelling}
               >
@@ -642,26 +462,24 @@ const PatientAppointmentDetail = () => {
 
       {/* Reschedule Modal */}
       {showReschedule && (
-        <div style={styles.overlay}>
-          <div style={styles.modal}>
-            <div style={styles.modalTitle}>Reschedule Appointment</div>
-            <div style={styles.modalDesc}>
+        <div className="pad-overlay" onClick={() => setShowReschedule(false)}>
+          <div className="pad-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="pad-modal-title">Reschedule Appointment</div>
+            <div className="pad-modal-desc">
               Select a new date and time. Max 5 appointments allowed per slot.
             </div>
-            {slotFullMsg && (
-              <div style={styles.slotFullMsg}>{slotFullMsg}</div>
-            )}
-            <label style={styles.label}>New Date</label>
+            {slotFullMsg && <div className="pad-modal-error">{slotFullMsg}</div>}
+            <label className="pad-label">New Date</label>
             <input
-              style={styles.modalInput}
+              className="pad-modal-input"
               type="date"
               min={getTodayDate()}
               value={newDate}
               onChange={(e) => { setNewDate(e.target.value); setSlotFullMsg(''); }}
             />
-            <label style={styles.label}>New Time Slot</label>
+            <label className="pad-label">New Time Slot</label>
             <select
-              style={styles.modalSelect}
+              className="pad-modal-select"
               value={newSlot}
               onChange={(e) => { setNewSlot(e.target.value); setSlotFullMsg(''); }}
             >
@@ -670,12 +488,13 @@ const PatientAppointmentDetail = () => {
                 <option key={s} value={s}>{s}</option>
               ))}
             </select>
-            <div style={styles.modalBtns}>
-              <button style={styles.modalCancelBtn} onClick={() => setShowReschedule(false)}>
+            <div className="pad-modal-btns">
+              <button type="button" className="pad-modal-cancel-btn" onClick={() => setShowReschedule(false)}>
                 Cancel
               </button>
               <button
-                style={styles.modalConfirm('#1a6b4a')}
+                type="button"
+                className="pad-modal-confirm"
                 onClick={handleReschedule}
                 disabled={updating}
               >
@@ -686,31 +505,30 @@ const PatientAppointmentDetail = () => {
         </div>
       )}
 
-      <section style={styles.section}>
-        <div style={styles.container}>
-          <button style={styles.backBtn} onClick={() => navigate('/my-appointments')}>
+      <section className="pad-section">
+        <div className="pad-container">
+          <button type="button" className="pad-back-btn" onClick={() => navigate('/my-appointments')}>
             <Icon name="arrowLeft" size={16} />
             Back to My Appointments
           </button>
 
           {/* Status Card */}
-          <div style={styles.card}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div className="pad-card fade-in-up">
+            <div className="pad-status-top">
               <div>
-                <div style={{ fontSize: '22px', fontWeight: '800', color: '#1a1a1a', marginBottom: '4px' }}>
-                  {appt.service}
-                </div>
-                <div style={{ fontSize: '14px', color: '#999' }}>
+                <div className="pad-service-title">{appt.service}</div>
+                <div className="pad-appt-id">
                   Appointment ID: {appt._id.slice(-8).toUpperCase()}
                 </div>
               </div>
-              <span style={styles.badge(appt.status)}>{appt.status}</span>
+              <span className={`pad-badge ${statusLower}`}>{appt.status || 'Pending'}</span>
             </div>
 
             {isUpcoming && (
-              <div style={styles.actionRow}>
+              <div className="pad-action-row">
                 <button
-                  style={styles.rescheduleBtn}
+                  type="button"
+                  className="pad-reschedule-btn"
                   onClick={() => {
                     setNewDate(appt.date?.split('T')[0] || '');
                     setNewSlot(appt.slot);
@@ -721,8 +539,9 @@ const PatientAppointmentDetail = () => {
                   Reschedule Appointment
                 </button>
                 <button
-                  style={styles.cancelBtn}
-                  onClick={() => { setCancelReason(''); setShowCancel(true); }}
+                  type="button"
+                  className="pad-cancel-btn"
+                  onClick={() => { setCancelReason(''); setCancelError(''); setShowCancel(true); }}
                 >
                   Cancel Appointment
                 </button>
@@ -730,75 +549,74 @@ const PatientAppointmentDetail = () => {
             )}
           </div>
 
-          {/* Consultation Payment Card (Only after completion/attended) */}
+          {/* Consultation Payment Card */}
           {isAttended && (
-            <div style={styles.card}>
-              <div style={styles.cardHeaderRow}>
-                <span style={{ fontSize: '17px', fontWeight: '700', color: '#1a1a1a', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            <div className="pad-card fade-in-up" style={{ animationDelay: '0.05s' }}>
+              <div className="pad-card-header-row">
+                <span className="pad-header-title">
                   <Icon name={isPaid ? 'check' : 'card'} size={18} />
                   Consultation Payment
                 </span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div className="pad-header-actions">
                   <button
-                    style={styles.refreshBtn}
+                    type="button"
+                    className="pad-refresh-btn"
                     onClick={() => fetchAppointment(true)}
                     disabled={refreshing}
                   >
                     <Icon name="refresh" size={13} />
                     {refreshing ? 'Checking...' : 'Refresh'}
                   </button>
-                  <span style={styles.payBadge(payBadgeLabel)}>
+                  <span className={`pad-pay-badge ${payBadgeClass}`}>
                     {payBadgeLabel}
                   </span>
                 </div>
               </div>
 
               {payError && (
-                <div style={styles.payErrorBox}>
+                <div className="pad-pay-error-box">
                   <Icon name="alert" size={16} />
                   <span>{payError}</span>
                 </div>
               )}
 
               {!hasBill && !isPaid ? (
-                <div style={styles.awaitingBox}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <Icon name="clock" size={18} />
-                    <span>
-                      Your consultation is complete. Waiting for <strong>Dr. Priyanka Singh</strong> to add your final charges.
-                    </span>
-                  </div>
+                <div className="pad-awaiting-box">
+                  <Icon name="clock" size={18} />
+                  <span>
+                    Your consultation is complete. Waiting for <strong>Dr. Priyanka Singh</strong> to add your final charges.
+                  </span>
                 </div>
               ) : isPaid ? (
-                <div style={styles.receiptBox}>
-                  <div style={styles.receiptGrid}>
+                <div className="pad-receipt-box">
+                  <div className="pad-receipt-grid">
                     <div>
-                      <div style={styles.receiptLabel}>Consultation Fee</div>
-                      <div style={styles.receiptValue}>₹{consultationFee}</div>
+                      <div className="pad-receipt-label">Consultation Fee</div>
+                      <div className="pad-receipt-value">₹{consultationFee}</div>
                     </div>
                     <div>
-                      <div style={styles.receiptLabel}>Medicine Fee</div>
-                      <div style={styles.receiptValue}>₹{medicineFee}</div>
+                      <div className="pad-receipt-label">Medicine Fee</div>
+                      <div className="pad-receipt-value">₹{medicineFee}</div>
                     </div>
                     <div>
-                      <div style={styles.receiptLabel}>Total Paid</div>
-                      <div style={styles.receiptValue}>₹{totalAmount}</div>
+                      <div className="pad-receipt-label">Total Paid</div>
+                      <div className="pad-receipt-value">₹{totalAmount}</div>
                     </div>
                     <div>
-                      <div style={styles.receiptLabel}>Payment Mode</div>
-                      <div style={{ ...styles.receiptValue, textTransform: 'capitalize' }}>
+                      <div className="pad-receipt-label">Payment Mode</div>
+                      <div className="pad-receipt-value capitalize">
                         {appt.paymentMode || 'online'}
                       </div>
                     </div>
                     <div>
-                      <div style={styles.receiptLabel}>Transaction ID</div>
-                      <div style={styles.receiptValue}>
+                      <div className="pad-receipt-label">Transaction ID</div>
+                      <div className="pad-receipt-value">
                         {appt.razorpayPaymentId || 'Paid at Clinic'}
                       </div>
                     </div>
                     <div>
-                      <div style={styles.receiptLabel}>Paid On</div>
-                      <div style={styles.receiptValue}>
+                      <div className="pad-receipt-label">Paid On</div>
+                      <div className="pad-receipt-value">
                         {appt.paidAt
                           ? new Date(appt.paidAt).toLocaleString('en-IN', {
                               day: 'numeric',
@@ -812,16 +630,16 @@ const PatientAppointmentDetail = () => {
                     </div>
                   </div>
                   {appt.feeNote && (
-                    <div style={{ marginTop: '12px', fontSize: '13px', color: '#065f46' }}>
+                    <div className="pad-receipt-note">
                       <strong>Note:</strong> {appt.feeNote}
                     </div>
                   )}
-                  <div style={styles.receiptFooter}>
-                    <span style={{ fontSize: '13px', color: '#065f46', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  <div className="pad-receipt-footer">
+                    <span className="pad-verified-text">
                       <Icon name="check" size={16} />
                       Payment verified and complete
                     </span>
-                    <button style={styles.pdfBtn} onClick={handleDownloadReceipt}>
+                    <button type="button" className="pad-pdf-btn" onClick={handleDownloadReceipt}>
                       <Icon name="download" size={14} />
                       Download Receipt PDF
                     </button>
@@ -829,26 +647,26 @@ const PatientAppointmentDetail = () => {
                 </div>
               ) : (
                 <>
-                  <div style={styles.breakdownBox}>
-                    <div style={styles.breakdownRow}>
+                  <div className="pad-breakdown-box">
+                    <div className="pad-breakdown-row">
                       <span>Consultation Fee</span>
                       <span>₹{consultationFee}</span>
                     </div>
-                    <div style={styles.breakdownRow}>
+                    <div className="pad-breakdown-row">
                       <span>Medicine Fee</span>
                       <span>₹{medicineFee}</span>
                     </div>
-                    <div style={styles.breakdownTotal}>
+                    <div className="pad-breakdown-total">
                       <span>Total Payable</span>
                       <span>₹{totalAmount}</span>
                     </div>
                     {appt.feeNote && (
-                      <div style={styles.feeNoteText}>Doctor's Note: {appt.feeNote}</div>
+                      <div className="pad-fee-note">Doctor&apos;s Note: {appt.feeNote}</div>
                     )}
                   </div>
 
                   {isClinicSelected && (
-                    <div style={styles.clinicBanner}>
+                    <div className="pad-clinic-banner">
                       <Icon name="clinic" size={17} />
                       <span>
                         <strong>Pay at Clinic selected.</strong> You can pay ₹{totalAmount} at HomeoEase Clinic reception—or pay online below anytime.
@@ -856,19 +674,20 @@ const PatientAppointmentDetail = () => {
                     </div>
                   )}
 
-                  <div style={styles.payRow}>
+                  <div className="pad-pay-row">
                     <div>
-                      <div style={styles.payAmount}>₹{totalAmount}</div>
-                      <div style={styles.paySub}>
+                      <div className="pad-pay-amount">₹{totalAmount}</div>
+                      <div className="pad-pay-sub">
                         {isPaymentFailed
                           ? 'Your previous online payment failed. You can retry online or choose Pay at Clinic.'
                           : 'Choose to pay securely online via Razorpay or directly at the clinic.'}
                       </div>
                     </div>
 
-                    <div style={styles.payBtnGroup}>
+                    <div className="pad-pay-btn-group">
                       <button
-                        style={{ ...styles.payOnlineBtn, opacity: paying ? 0.7 : 1 }}
+                        type="button"
+                        className="pad-pay-online-btn"
                         onClick={handlePayNow}
                         disabled={paying || selectingClinic}
                       >
@@ -881,10 +700,8 @@ const PatientAppointmentDetail = () => {
                       </button>
 
                       <button
-                        style={{
-                          ...styles.payClinicBtn(isClinicSelected),
-                          opacity: selectingClinic ? 0.7 : 1,
-                        }}
+                        type="button"
+                        className={`pad-pay-clinic-btn ${isClinicSelected ? 'selected' : ''}`}
                         onClick={handlePayAtClinic}
                         disabled={selectingClinic || paying}
                       >
@@ -903,9 +720,9 @@ const PatientAppointmentDetail = () => {
           )}
 
           {/* Appointment Info */}
-          <div style={styles.card}>
-            <div style={styles.cardTitle}>Appointment Details</div>
-            <div style={styles.infoGrid}>
+          <div className="pad-card fade-in-up" style={{ animationDelay: '0.08s' }}>
+            <div className="pad-card-title">Appointment Details</div>
+            <div className="pad-info-grid">
               {[
                 { label: 'Patient Name', value: appt.name },
                 { label: 'Phone', value: appt.phone },
@@ -917,42 +734,42 @@ const PatientAppointmentDetail = () => {
                 { label: 'Time Slot', value: appt.slot },
                 { label: 'Duration of Issue', value: appt.duration },
               ].map((item) => (
-                <div key={item.label} style={styles.infoItem}>
-                  <div style={styles.infoLabel}>{item.label}</div>
-                  <div style={styles.infoValue}>{item.value}</div>
+                <div key={item.label} className="pad-info-item">
+                  <div className="pad-info-label">{item.label}</div>
+                  <div className="pad-info-value">{item.value}</div>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Issue */}
-          <div style={styles.card}>
-            <div style={styles.cardTitle}>Health Issue Description</div>
-            <div style={styles.issueBox}>{appt.issue}</div>
+          <div className="pad-card fade-in-up" style={{ animationDelay: '0.1s' }}>
+            <div className="pad-card-title">Health Issue Description</div>
+            <div className="pad-issue-box">{appt.issue}</div>
           </div>
 
           {/* Timeline */}
-          <div style={styles.card}>
-            <div style={styles.cardTitle}>Appointment Timeline</div>
-            <div style={styles.timeline}>
+          <div className="pad-card fade-in-up" style={{ animationDelay: '0.12s' }}>
+            <div className="pad-card-title">Appointment Timeline</div>
+            <div className="pad-timeline">
               {timeline.map((item, i) => (
                 <div key={i}>
-                  <div style={styles.timelineItem(item.done)}>
-                    <div style={styles.timelineDot(item.done, item.isRed)}>
+                  <div className={`pad-timeline-item ${item.done ? 'done' : ''}`}>
+                    <div className={`pad-timeline-dot ${item.isRed ? 'red' : item.done ? 'done' : ''}`}>
                       <Icon name={item.icon} size={17} />
                     </div>
-                    <div style={{ paddingTop: '6px' }}>
-                      <div style={styles.timelineTitle(item.isRed)}>{item.title}</div>
-                      <div style={styles.timelineDesc}>{item.desc}</div>
+                    <div className="pad-timeline-content">
+                      <div className={`pad-timeline-title ${item.isRed ? 'red' : ''}`}>{item.title}</div>
+                      <div className="pad-timeline-desc">{item.desc}</div>
                       {item.reason && (
-                        <div style={styles.timelineReason}>
+                        <div className="pad-timeline-reason">
                           Reason: {item.reason}
                         </div>
                       )}
                     </div>
                   </div>
                   {i < timeline.length - 1 && (
-                    <div style={styles.timelineConnector(item.done, timeline[i + 1]?.isRed)} />
+                    <div className={`pad-timeline-connector ${timeline[i + 1]?.isRed ? 'red' : item.done ? 'done' : ''}`} />
                   )}
                 </div>
               ))}
@@ -961,13 +778,13 @@ const PatientAppointmentDetail = () => {
 
           {/* Prescription Messages */}
           {!isCancelled && (
-            <div style={styles.card}>
-              <div style={styles.cardHeaderRow}>
-                <span style={{ fontSize: '17px', fontWeight: '700', color: '#1a1a1a' }}>
+            <div className="pad-card fade-in-up" style={{ animationDelay: '0.14s' }}>
+              <div className="pad-card-header-row">
+                <span className="pad-header-title">
                   Prescription from Dr. Priyanka Singh
                 </span>
                 {hasPrescription && (
-                  <button style={styles.pdfBtn} onClick={handleDownloadPdf}>
+                  <button type="button" className="pad-pdf-btn" onClick={handleDownloadPdf}>
                     <Icon name="download" size={15} />
                     Download Prescription PDF
                   </button>
@@ -975,26 +792,26 @@ const PatientAppointmentDetail = () => {
               </div>
 
               {hasPrescription ? (
-                <div style={styles.chatThread}>
+                <div className="pad-chat-thread">
                   {hasLegacy && (
-                    <div style={styles.leftBubble}>
-                      <div style={styles.senderTag}>Dr. Priyanka Singh</div>
+                    <div className="pad-left-bubble">
+                      <div className="pad-sender-tag">Dr. Priyanka Singh</div>
                       {appt.prescription && (
-                        <div style={{ whiteSpace: 'pre-wrap' }}>{appt.prescription}</div>
+                        <div className="pad-msg-text">{appt.prescription}</div>
                       )}
                       <PrescriptionFiles files={appt.prescriptionFiles} />
                     </div>
                   )}
 
                   {messages.map((msg) => (
-                    <div key={msg._id} style={styles.leftBubble}>
-                      <div style={styles.senderTag}>Dr. Priyanka Singh</div>
+                    <div key={msg._id} className="pad-left-bubble">
+                      <div className="pad-sender-tag">Dr. Priyanka Singh</div>
                       {msg.text && (
-                        <div style={{ whiteSpace: 'pre-wrap' }}>{msg.text}</div>
+                        <div className="pad-msg-text">{msg.text}</div>
                       )}
                       <PrescriptionFiles files={msg.files} />
                       {msg.createdAt && (
-                        <div style={styles.msgTime}>
+                        <div className="pad-msg-time">
                           {new Date(msg.createdAt).toLocaleString('en-IN', {
                             day: 'numeric',
                             month: 'short',
@@ -1007,7 +824,7 @@ const PatientAppointmentDetail = () => {
                   ))}
                 </div>
               ) : (
-                <div style={styles.noPrescBox}>
+                <div className="pad-no-presc-box">
                   {isAttended
                     ? 'No prescription has been added yet.'
                     : 'Prescription will be available after your appointment is attended by the doctor.'}
@@ -1015,7 +832,6 @@ const PatientAppointmentDetail = () => {
               )}
             </div>
           )}
-
         </div>
       </section>
 

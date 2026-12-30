@@ -4,48 +4,37 @@ import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import axiosInstance from '../../utils/axiosInstance';
 import { useAuth } from '../../context/AuthContext';
+import './Auth.css';
 
-const styles = {
-  pageWrapper: { minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'Plus Jakarta Sans, sans-serif' },
-  mainSection: { flex: 1, background: '#f0faf5', padding: '60px 24px', display: 'flex', alignItems: 'center', justifyContent: 'center' },
-  mainGrid: { display: 'grid', gridTemplateColumns: '1fr 1.4fr', gap: '60px', alignItems: 'center', maxWidth: '1000px', width: '100%' },
-  leftSide: { display: 'flex', flexDirection: 'column', gap: '20px' },
-  tag: { fontSize: '13px', fontWeight: '600', color: '#1a6b4a', textTransform: 'uppercase', letterSpacing: '0.08em' },
-  leftTitle: { fontSize: '36px', fontWeight: '800', color: '#1a1a1a', lineHeight: '1.2', margin: '8px 0 12px' },
-  leftDesc: { fontSize: '16px', color: '#666', lineHeight: '1.7' },
-  stepList: { display: 'flex', flexDirection: 'column', gap: '16px', marginTop: '8px' },
-  stepItem: { display: 'flex', gap: '14px', alignItems: 'flex-start' },
-  stepNum: { width: '32px', height: '32px', background: '#1a6b4a', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: '700', fontSize: '14px', flexShrink: 0 },
-  stepText: { fontSize: '14px', color: '#444', lineHeight: '1.5', paddingTop: '6px' },
-  formBox: { background: 'white', borderRadius: '20px', padding: '40px', boxShadow: '0 4px 30px rgba(0,0,0,0.08)' },
-  formTitle: { fontSize: '24px', fontWeight: '700', color: '#1a1a1a', marginBottom: '6px' },
-  formDesc: { fontSize: '14px', color: '#999', marginBottom: '28px' },
-  formGroup: { marginBottom: '18px' },
-  formRow: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' },
-  label: { display: 'block', fontSize: '13px', fontWeight: '600', color: '#444', marginBottom: '6px' },
-  input: { width: '100%', padding: '12px 16px', border: '1.5px solid #e0e0e0', borderRadius: '10px', fontSize: '15px', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' },
-  otpInput: {
-    width: '100%', padding: '14px 16px', border: '1.5px solid #1a6b4a', borderRadius: '10px',
-    fontSize: '24px', fontWeight: '800', letterSpacing: '10px', textAlign: 'center',
-    outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', color: '#1a6b4a', background: '#f8fdfb',
-  },
-  select: { width: '100%', padding: '12px 16px', border: '1.5px solid #e0e0e0', borderRadius: '10px', fontSize: '15px', outline: 'none', fontFamily: 'inherit', background: 'white', boxSizing: 'border-box' },
-  passwordBox: { position: 'relative' },
-  eyeBtn: { position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', fontSize: '16px', color: '#999' },
-  submitBtn: { width: '100%', padding: '14px', background: '#1a6b4a', color: 'white', border: 'none', borderRadius: '10px', fontSize: '16px', fontWeight: '700', cursor: 'pointer', fontFamily: 'inherit' },
-  loginRow: { textAlign: 'center', fontSize: '14px', color: '#666', marginTop: '16px' },
-  loginLink: { color: '#1a6b4a', fontWeight: '700', textDecoration: 'none' },
-  errorBox: { background: '#fff0f0', border: '1px solid #ffcccc', borderRadius: '10px', padding: '12px 16px', marginBottom: '16px' },
-  errorText: { fontSize: '14px', color: '#cc0000', margin: 0 },
-  infoBox: { background: '#f0faf5', border: '1px solid #cce8d9', borderRadius: '10px', padding: '12px 16px', marginBottom: '16px' },
-  infoText: { fontSize: '14px', color: '#1a6b4a', margin: 0 },
-  resendRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '16px', fontSize: '14px', color: '#666' },
-  textBtn: { background: 'none', border: 'none', color: '#1a6b4a', fontWeight: '700', cursor: 'pointer', fontSize: '14px', padding: 0, fontFamily: 'inherit' },
-  successBox: { background: '#f0faf5', borderRadius: '16px', padding: '40px', textAlign: 'center' },
-  successIcon: { fontSize: '56px', marginBottom: '16px' },
-  successTitle: { fontSize: '22px', fontWeight: '700', color: '#1a6b4a', marginBottom: '8px' },
-  successDesc: { fontSize: '15px', color: '#666', lineHeight: '1.6', marginBottom: '24px' },
-};
+const EyeIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+);
+
+const EyeOffIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+    <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+    <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+    <line x1="2" y1="2" x2="22" y2="22" />
+  </svg>
+);
+
+const CheckCircleIcon = () => (
+  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+    <polyline points="22 4 12 14.01 9 11.01" />
+  </svg>
+);
+
+const onboardingSteps = [
+  'Fill in your basic personal details',
+  'Verify your email with a 6-digit OTP',
+  'Book your first appointment instantly',
+  'Track your health journey online',
+];
 
 const Register = () => {
   const [form, setForm] = useState({
@@ -74,7 +63,10 @@ const Register = () => {
     return () => clearTimeout(timer);
   }, [resendCooldown]);
 
-  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+    if (error) setError('');
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -166,69 +158,103 @@ const Register = () => {
   };
 
   return (
-    <div style={styles.pageWrapper}>
+    <div className="auth-page-wrapper">
       <Navbar />
 
-      <section style={styles.mainSection}>
-        <div style={styles.mainGrid}>
-
-          <div style={styles.leftSide}>
+      <section className="auth-main-section">
+        <div className="auth-grid">
+          <div className="auth-left fade-in-up">
             <div>
-              <span style={styles.tag}>Join HomeoEase</span>
-              <h1 style={styles.leftTitle}>Create Your Patient Account</h1>
-              <p style={styles.leftDesc}>
+              <span className="auth-tag">Join HomeoEase</span>
+              <h1 className="auth-left-title">Create Your Patient Account</h1>
+              <p className="auth-left-desc">
                 Register to book appointments, track your treatment
                 and connect with Dr. Priyanka Singh easily.
               </p>
             </div>
-            <div style={styles.stepList}>
-              {[
-                'Fill in your basic personal details',
-                'Verify your email with a 6-digit OTP',
-                'Book your first appointment instantly',
-                'Track your health journey online',
-              ].map((s, i) => (
-                <div key={i} style={styles.stepItem}>
-                  <div style={styles.stepNum}>{i + 1}</div>
-                  <div style={styles.stepText}>{s}</div>
+
+            <div className="auth-benefit-list">
+              {onboardingSteps.map((text, i) => (
+                <div key={text} className="auth-benefit-item">
+                  <div
+                    className="auth-benefit-icon"
+                    style={{
+                      background: 'var(--primary)',
+                      color: '#ffffff',
+                      fontWeight: 700,
+                      fontSize: '14px',
+                      borderRadius: '50%',
+                    }}
+                  >
+                    {i + 1}
+                  </div>
+                  <div className="auth-benefit-text">{text}</div>
                 </div>
               ))}
             </div>
           </div>
 
-          <div style={styles.formBox}>
+          <div className="auth-form-box fade-in-up" style={{ animationDelay: '0.08s' }}>
             {submitted ? (
-              <div style={styles.successBox}>
-                <div style={styles.successIcon}>🎉</div>
-                <div style={styles.successTitle}>Account Verified & Created!</div>
-                <div style={styles.successDesc}>
-                  Welcome to HomeoEase! Redirecting you to home page...
+              <div
+                className="scale-in"
+                style={{
+                  background: 'var(--primary-light)',
+                  border: '1px solid var(--border)',
+                  borderRadius: 'var(--radius-lg)',
+                  padding: '38px 26px',
+                  textAlign: 'center',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                }}
+              >
+                <div
+                  style={{
+                    width: '64px',
+                    height: '64px',
+                    borderRadius: '50%',
+                    background: 'var(--success-bg)',
+                    color: 'var(--primary)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    marginBottom: '16px',
+                  }}
+                >
+                  <CheckCircleIcon />
                 </div>
+                <div className="auth-form-title" style={{ color: 'var(--primary)', marginBottom: '8px' }}>
+                  Account Verified &amp; Created!
+                </div>
+                <p className="auth-form-desc" style={{ marginBottom: 0 }}>
+                  Welcome to HomeoEase! Redirecting you to the home page...
+                </p>
               </div>
             ) : step === 'otp' ? (
               <>
-                <h2 style={styles.formTitle}>Verify Your Email</h2>
-                <p style={styles.formDesc}>
+                <h2 className="auth-form-title">Verify Your Email</h2>
+                <p className="auth-form-desc">
                   Enter the 6-digit OTP sent to <strong>{pendingEmail}</strong>.
                 </p>
 
                 {error && (
-                  <div style={styles.errorBox}>
-                    <p style={styles.errorText}>{error}</p>
+                  <div className="auth-error-box">
+                    <p className="auth-error-text">{error}</p>
                   </div>
                 )}
 
                 {info && (
-                  <div style={styles.infoBox}>
-                    <p style={styles.infoText}>{info}</p>
+                  <div className="auth-info-box">
+                    <p className="auth-info-text">{info}</p>
                   </div>
                 )}
 
                 <form onSubmit={handleVerifyOtp}>
-                  <div style={styles.formGroup}>
-                    <label style={styles.label}>6-Digit OTP</label>
+                  <div className="auth-form-group">
+                    <label className="auth-label">6-Digit OTP</label>
                     <input
-                      style={styles.otpInput}
+                      className="auth-otp-input"
                       type="text"
                       inputMode="numeric"
                       maxLength={6}
@@ -242,27 +268,23 @@ const Register = () => {
 
                   <button
                     type="submit"
-                    style={{ ...styles.submitBtn, opacity: loading ? 0.7 : 1 }}
+                    className="auth-submit-btn"
                     disabled={loading}
                   >
                     {loading ? 'Verifying...' : 'Verify & Complete Registration'}
                   </button>
 
-                  <div style={styles.resendRow}>
+                  <div className="auth-resend-row">
                     <button
                       type="button"
-                      style={{ ...styles.textBtn, color: '#666' }}
+                      className="auth-text-btn muted"
                       onClick={() => { setStep('details'); setError(''); setInfo(''); }}
                     >
                       ← Change details
                     </button>
                     <button
                       type="button"
-                      style={{
-                        ...styles.textBtn,
-                        opacity: resendCooldown > 0 || resending ? 0.5 : 1,
-                        cursor: resendCooldown > 0 || resending ? 'not-allowed' : 'pointer',
-                      }}
+                      className="auth-text-btn"
                       onClick={handleResendOtp}
                       disabled={resendCooldown > 0 || resending}
                     >
@@ -277,40 +299,78 @@ const Register = () => {
               </>
             ) : (
               <>
-                <h2 style={styles.formTitle}>Patient Registration</h2>
-                <p style={styles.formDesc}>Create your free account in just a few steps.</p>
+                <h2 className="auth-form-title">Patient Registration</h2>
+                <p className="auth-form-desc">Create your free account in just a few steps.</p>
 
                 {error && (
-                  <div style={styles.errorBox}>
-                    <p style={styles.errorText}>{error}</p>
+                  <div className="auth-error-box">
+                    <p className="auth-error-text">{error}</p>
                   </div>
                 )}
 
                 <form onSubmit={handleSubmit}>
-                  <div style={styles.formGroup}>
-                    <label style={styles.label}>Full Name</label>
-                    <input style={styles.input} type="text" name="fullName" placeholder="Your full name" value={form.fullName} onChange={handleChange} required />
+                  <div className="auth-form-group">
+                    <label className="auth-label">Full Name</label>
+                    <input
+                      className="auth-input"
+                      type="text"
+                      name="fullName"
+                      placeholder="Your full name"
+                      value={form.fullName}
+                      onChange={handleChange}
+                      required
+                    />
                   </div>
 
-                  <div style={styles.formGroup}>
-                    <label style={styles.label}>Email Address</label>
-                    <input style={styles.input} type="email" name="email" placeholder="your@email.com" value={form.email} onChange={handleChange} required />
+                  <div className="auth-form-group">
+                    <label className="auth-label">Email Address</label>
+                    <input
+                      className="auth-input"
+                      type="email"
+                      name="email"
+                      placeholder="your@email.com"
+                      value={form.email}
+                      onChange={handleChange}
+                      required
+                    />
                   </div>
 
-                  <div style={styles.formRow}>
-                    <div style={styles.formGroup}>
-                      <label style={styles.label}>Phone Number</label>
-                      <input style={styles.input} type="tel" name="phone" placeholder="+91 00000 00000" value={form.phone} onChange={handleChange} required />
+                  <div className="auth-form-row">
+                    <div className="auth-form-group">
+                      <label className="auth-label">Phone Number</label>
+                      <input
+                        className="auth-input"
+                        type="tel"
+                        name="phone"
+                        placeholder="+91 00000 00000"
+                        value={form.phone}
+                        onChange={handleChange}
+                        required
+                      />
                     </div>
-                    <div style={styles.formGroup}>
-                      <label style={styles.label}>Age</label>
-                      <input style={styles.input} type="number" name="age" placeholder="Your age" value={form.age} onChange={handleChange} required />
+                    <div className="auth-form-group">
+                      <label className="auth-label">Age</label>
+                      <input
+                        className="auth-input"
+                        type="number"
+                        name="age"
+                        placeholder="Your age"
+                        value={form.age}
+                        onChange={handleChange}
+                        required
+                      />
                     </div>
                   </div>
 
-                  <div style={styles.formGroup}>
-                    <label style={styles.label}>Gender</label>
-                    <select style={styles.select} name="gender" value={form.gender} onChange={handleChange} required>
+                  <div className="auth-form-group">
+                    <label className="auth-label">Gender</label>
+                    <select
+                      className="auth-input"
+                      name="gender"
+                      value={form.gender}
+                      onChange={handleChange}
+                      required
+                    >
                       <option value="">Select gender</option>
                       <option value="male">Male</option>
                       <option value="female">Female</option>
@@ -318,39 +378,70 @@ const Register = () => {
                     </select>
                   </div>
 
-                  <div style={styles.formGroup}>
-                    <label style={styles.label}>Password</label>
-                    <div style={styles.passwordBox}>
-                      <input style={styles.input} type={showPass ? 'text' : 'password'} name="password" placeholder="Min 6 characters" value={form.password} onChange={handleChange} required />
-                      <button type="button" style={styles.eyeBtn} onClick={() => setShowPass(!showPass)}>
-                        {showPass ? '🙈' : '👁'}
+                  <div className="auth-form-group">
+                    <label className="auth-label">Password</label>
+                    <div className="auth-password-box">
+                      <input
+                        className="auth-input with-icon"
+                        type={showPass ? 'text' : 'password'}
+                        name="password"
+                        placeholder="Min 6 characters"
+                        value={form.password}
+                        onChange={handleChange}
+                        required
+                      />
+                      <button
+                        type="button"
+                        className="auth-eye-btn"
+                        onClick={() => setShowPass(!showPass)}
+                        aria-label={showPass ? 'Hide password' : 'Show password'}
+                      >
+                        {showPass ? <EyeOffIcon /> : <EyeIcon />}
                       </button>
                     </div>
                   </div>
 
-                  <div style={styles.formGroup}>
-                    <label style={styles.label}>Confirm Password</label>
-                    <div style={styles.passwordBox}>
-                      <input style={styles.input} type={showConfirm ? 'text' : 'password'} name="confirmPassword" placeholder="Repeat your password" value={form.confirmPassword} onChange={handleChange} required />
-                      <button type="button" style={styles.eyeBtn} onClick={() => setShowConfirm(!showConfirm)}>
-                        {showConfirm ? '🙈' : '👁'}
+                  <div className="auth-form-group">
+                    <label className="auth-label">Confirm Password</label>
+                    <div className="auth-password-box">
+                      <input
+                        className="auth-input with-icon"
+                        type={showConfirm ? 'text' : 'password'}
+                        name="confirmPassword"
+                        placeholder="Repeat your password"
+                        value={form.confirmPassword}
+                        onChange={handleChange}
+                        required
+                      />
+                      <button
+                        type="button"
+                        className="auth-eye-btn"
+                        onClick={() => setShowConfirm(!showConfirm)}
+                        aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
+                      >
+                        {showConfirm ? <EyeOffIcon /> : <EyeIcon />}
                       </button>
                     </div>
                   </div>
 
-                  <button type="submit" style={{ ...styles.submitBtn, opacity: loading ? 0.7 : 1 }} disabled={loading}>
+                  <button
+                    type="submit"
+                    className="auth-submit-btn"
+                    disabled={loading}
+                  >
                     {loading ? 'Sending OTP...' : 'Continue & Verify Email'}
                   </button>
 
-                  <div style={styles.loginRow}>
+                  <div className="auth-switch-row" style={{ marginTop: '18px' }}>
                     Already have an account?{' '}
-                    <Link to="/login" style={styles.loginLink}>Login here</Link>
+                    <Link to="/login" className="auth-switch-link">
+                      Login here
+                    </Link>
                   </div>
                 </form>
               </>
             )}
           </div>
-
         </div>
       </section>
 

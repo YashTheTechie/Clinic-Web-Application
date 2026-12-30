@@ -22,15 +22,37 @@ const allServices = [
   { image: img('medicine,herbs', 12), title: 'Acute Diseases', desc: 'Quick and effective homeopathic treatment for sudden health conditions.', conditions: ['Fever', 'Cold and Flu', 'Headache', 'Food Poisoning'] },
 ];
 
-const FALLBACK = 'https://placehold.co/600x400/f0faf5/1a6b4a?text=Service';
+const FALLBACK = 'https://placehold.co/600x400/e8f5ef/1a6b4a?text=Service';
+
+const SearchIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="11" cy="11" r="8" />
+    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+  </svg>
+);
+
+const CloseIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+);
+
+const ArrowIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="5" y1="12" x2="19" y2="12" />
+    <polyline points="12 5 19 12 12 19" />
+  </svg>
+);
 
 const AllServices = () => {
   const [search, setSearch] = useState('');
 
+  const query = search.trim().toLowerCase();
   const filtered = allServices.filter(
     (s) =>
-      s.title.toLowerCase().includes(search.toLowerCase()) ||
-      s.conditions.some((c) => c.toLowerCase().includes(search.toLowerCase()))
+      s.title.toLowerCase().includes(query) ||
+      s.conditions.some((c) => c.toLowerCase().includes(query))
   );
 
   return (
@@ -38,36 +60,69 @@ const AllServices = () => {
       <Navbar />
 
       <section className="services-hero">
-        <div className="container">
+        <div className="container fade-in-up">
           <span className="section-tag">What We Treat</span>
           <h1 className="page-title">Our Complete Services</h1>
           <p className="page-desc">
             We provide homeopathic treatment for over 200 conditions.
             Find your condition below and book an appointment today.
           </p>
-          <input
-            type="text"
-            placeholder="Search condition or service..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="search-input"
-          />
+
+          <div className="search-wrapper">
+            <span className="search-icon">
+              <SearchIcon />
+            </span>
+            <input
+              type="text"
+              placeholder="Search condition or service..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="search-input"
+              aria-label="Search condition or service"
+            />
+            {search && (
+              <button
+                type="button"
+                className="search-clear-icon"
+                onClick={() => setSearch('')}
+                aria-label="Clear search"
+              >
+                <CloseIcon />
+              </button>
+            )}
+          </div>
+
+          {query && (
+            <p className="search-count">
+              Showing {filtered.length} {filtered.length === 1 ? 'service' : 'services'} for &ldquo;{search.trim()}&rdquo;
+            </p>
+          )}
         </div>
       </section>
 
       <section className="all-services-section">
         <div className="container">
           {filtered.length === 0 ? (
-            <div className="no-results">
-              <p>No services found for your search.</p>
-              <button onClick={() => setSearch('')} className="clear-btn">
+            <div className="no-results fade-in-up">
+              <div className="no-results-icon">
+                <SearchIcon />
+              </div>
+              <p className="no-results-title">No services found</p>
+              <p className="no-results-sub">
+                Try another keyword or clear your search to view all treatments.
+              </p>
+              <button type="button" onClick={() => setSearch('')} className="clear-btn">
                 Clear Search
               </button>
             </div>
           ) : (
             <div className="services-grid-full">
-              {filtered.map((service) => (
-                <div key={service.title} className="service-card-full">
+              {filtered.map((service, index) => (
+                <div
+                  key={service.title}
+                  className="service-card-full fade-in-up"
+                  style={{ animationDelay: `${Math.min(index, 6) * 0.05}s` }}
+                >
                   <div className="service-image">
                     <img
                       src={service.image}
@@ -90,7 +145,8 @@ const AllServices = () => {
                       ))}
                     </div>
                     <Link to="/book-appointment" className="service-btn">
-                      Book Consultation
+                      <span>Book Consultation</span>
+                      <ArrowIcon />
                     </Link>
                   </div>
                 </div>

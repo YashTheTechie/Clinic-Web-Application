@@ -1,46 +1,62 @@
 import React from 'react';
+import './PrescriptionFiles.css';
 
-const styles = {
-  title: { fontSize: '12px', color: '#1a6b4a', fontWeight: '600', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' },
-  item: { display: 'flex', alignItems: 'center', gap: '12px', background: 'white', border: '1px solid #d4eddf', borderRadius: '10px', padding: '10px 12px', marginBottom: '8px', flexWrap: 'wrap' },
-  thumb: { width: '56px', height: '56px', objectFit: 'cover', borderRadius: '8px', border: '1px solid #eee' },
-  pdfIcon: { width: '56px', height: '56px', borderRadius: '8px', background: '#fee2e2', color: '#991b1b', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '700', fontSize: '13px', flexShrink: 0 },
-  name: { fontSize: '14px', fontWeight: '600', color: '#1a1a1a', wordBreak: 'break-all' },
-  size: { fontSize: '12px', color: '#999', marginTop: '2px' },
-  openLink: { marginLeft: 'auto', padding: '6px 14px', background: '#f0faf5', color: '#1a6b4a', border: '1px solid #d4eddf', borderRadius: '8px', fontSize: '13px', fontWeight: '600', textDecoration: 'none', whiteSpace: 'nowrap' },
-  removeBtn: { padding: '6px 14px', background: '#fee2e2', color: '#991b1b', border: 'none', borderRadius: '8px', fontSize: '13px', fontWeight: '600', cursor: 'pointer', fontFamily: 'inherit' },
-};
+const ExternalIcon = () => (
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+    <polyline points="15 3 21 3 21 9" />
+    <line x1="10" y1="14" x2="21" y2="3" />
+  </svg>
+);
 
 const PrescriptionFiles = ({ files, onDelete }) => {
   if (!files || files.length === 0) return null;
 
   return (
-    <div style={{ marginTop: '16px' }}>
-      <div style={styles.title}>Attached Files ({files.length})</div>
-      {files.map((f) => {
-        const isImage = f.mimetype && f.mimetype.startsWith('image/');
-        return (
-          <div key={f._id} style={styles.item}>
-            {isImage ? (
-              <img src={f.url} alt={f.originalName} style={styles.thumb} />
-            ) : (
-              <div style={styles.pdfIcon}>PDF</div>
-            )}
-            <div>
-              <div style={styles.name}>{f.originalName}</div>
-              <div style={styles.size}>{Math.round((f.size || 0) / 1024)} KB</div>
+    <div className="pf-wrapper">
+      <div className="pf-title">Attached Files ({files.length})</div>
+      <div className="pf-list">
+        {files.map((f) => {
+          const isImage = f.mimetype && f.mimetype.startsWith('image/');
+          const sizeKb = Math.max(1, Math.round((f.size || 0) / 1024));
+
+          return (
+            <div key={f._id} className="pf-item">
+              {isImage ? (
+                <img src={f.url} alt={f.originalName} className="pf-thumb" loading="lazy" />
+              ) : (
+                <div className="pf-pdf-icon">PDF</div>
+              )}
+
+              <div className="pf-meta">
+                <div className="pf-name">{f.originalName}</div>
+                <div className="pf-size">{sizeKb} KB</div>
+              </div>
+
+              <div className="pf-actions">
+                <a
+                  href={f.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pf-open-link"
+                >
+                  <span>{isImage ? 'View' : 'Open PDF'}</span>
+                  <ExternalIcon />
+                </a>
+                {onDelete && (
+                  <button
+                    type="button"
+                    className="pf-remove-btn"
+                    onClick={() => onDelete(f._id)}
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
             </div>
-            <a href={f.url} target="_blank" rel="noreferrer" style={styles.openLink}>
-              {isImage ? 'View' : 'Open PDF'}
-            </a>
-            {onDelete && (
-              <button style={styles.removeBtn} onClick={() => onDelete(f._id)}>
-                Remove
-              </button>
-            )}
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 };

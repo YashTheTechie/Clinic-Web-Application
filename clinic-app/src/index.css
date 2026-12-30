@@ -1,18 +1,121 @@
+/* ============================================
+   HomeoEase Clinic – Global Theme & Design System
+   Health-focused Botanical Emerald & Slate Palette
+   ============================================ */
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+:root {
+  /* Core Brand Colors (Health & Botanical) */
+  --primary: #1a6b4a;
+  --primary-hover: #14553b;
+  --primary-soft: #22875e;
+  --primary-light: #e8f5ef;
+  --primary-glow: rgba(26, 107, 74, 0.18);
+  --teal: #0f766e;
+  --teal-light: #e6f6f4;
+  --accent: #e59a24;
+  --accent-light: #fef6e6;
+
+  /* Status Colors */
+  --success: #16a34a;
+  --success-bg: #dcfce7;
+  --danger: #dc2626;
+  --danger-bg: #fee2e2;
+  --warning: #d97706;
+  --warning-bg: #fef3c7;
+  --info: #0284c7;
+  --info-bg: #e0f2fe;
+
+  /* Light Mode Surfaces & Text (Backward-compatible vars) */
+  --white: #ffffff;
+  --bg-light: #f4f8f6;
+  --bg-page: #f8fbf9;
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #f0f6f3;
+  --bg-elevated: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.85);
+
+  --text-dark: #10241b;
+  --text-gray: #4b5f56;
+  --text-light: #7c9086;
+  --border: #d9e5df;
+  --border-subtle: #e8f0ec;
+
+  /* Shadows & Radii */
+  --shadow-sm: 0 2px 8px rgba(16, 36, 27, 0.05);
+  --shadow-md: 0 8px 24px rgba(16, 36, 27, 0.08);
+  --shadow-lg: 0 16px 40px rgba(16, 36, 27, 0.12);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 0.2s var(--ease-smooth);
+  --transition-base: 0.3s var(--ease-smooth);
+  --transition-slow: 0.45s var(--ease-smooth);
+}
+
+/* Dark Mode Palette – Calm Deep Forest-Slate */
+[data-theme='dark'] {
+  --primary: #2eb37d;
+  --primary-hover: #3dc98f;
+  --primary-soft: #26996a;
+  --primary-light: rgba(46, 179, 125, 0.14);
+  --primary-glow: rgba(46, 179, 125, 0.25);
+  --teal: #2dd4bf;
+  --teal-light: rgba(45, 212, 191, 0.12);
+  --accent: #f5b041;
+  --accent-light: rgba(245, 176, 65, 0.14);
+
+  --success-bg: rgba(22, 163, 74, 0.18);
+  --danger-bg: rgba(220, 38, 38, 0.18);
+  --warning-bg: rgba(217, 119, 6, 0.18);
+  --info-bg: rgba(2, 132, 199, 0.18);
+
+  --white: #13201b;
+  --bg-light: #0f1a16;
+  --bg-page: #0b1411;
+  --bg-surface: #13201b;
+  --bg-surface-alt: #182922;
+  --bg-elevated: #1c3028;
+  --bg-glass: rgba(15, 26, 22, 0.86);
+
+  --text-dark: #edf6f1;
+  --text-gray: #a3b9ae;
+  --text-light: #718a7e;
+  --border: #243b32;
+  --border-subtle: #1c3028;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.32);
+  --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.42);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  color: #333333;
-  background-color: #ffffff;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--text-dark);
+  background-color: var(--bg-page);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color var(--transition-base), color var(--transition-base);
 }
 
 a {
   text-decoration: none;
   color: inherit;
+  transition: color var(--transition-fast);
 }
 
 ul {
@@ -24,14 +127,98 @@ img {
   display: block;
 }
 
-:root {
-  --primary: #1a6b4a;
-  --primary-light: #e8f5ef;
-  --accent: #f4a535;
-  --text-dark: #1a1a1a;
-  --text-gray: #666666;
-  --text-light: #999999;
-  --border: #e5e5e5;
-  --white: #ffffff;
-  --bg-light: #f9fafb;
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Smooth Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-page);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--bg-page);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}
+
+/* Global Animation Keyframes */
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulseSoft {
+  0%, 100% {
+    box-shadow: 0 0 0 0 var(--primary-glow);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(26, 107, 74, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
