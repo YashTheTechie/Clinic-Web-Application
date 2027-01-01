@@ -94,8 +94,8 @@ const Patients = () => {
   };
 
   return (
-    <div className="pts-wrapper fade-in-up">
-      {/* Patient Detail Modal */}
+    <>
+      {/* Patient Detail Modal — outside fade-in-up so position: fixed works against the viewport */}
       {selectedPatient && (
         <div className="pts-overlay" onClick={() => setSelectedPatient(null)}>
           <div className="pts-modal" onClick={(e) => e.stopPropagation()}>
@@ -170,106 +170,108 @@ const Patients = () => {
         </div>
       )}
 
-      <div className="pts-top-row">
-        <h1 className="pts-page-title">
-          All Patients
-          <span className="pts-count-badge">{filtered.length}</span>
-        </h1>
-        <div className="pts-search-wrap">
-          <span className="pts-search-icon"><SearchIcon /></span>
-          <input
-            className="pts-search-input"
-            type="text"
-            placeholder="Search by name, email or phone..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+      <div className="pts-wrapper fade-in-up">
+        <div className="pts-top-row">
+          <h1 className="pts-page-title">
+            All Patients
+            <span className="pts-count-badge">{filtered.length}</span>
+          </h1>
+          <div className="pts-search-wrap">
+            <span className="pts-search-icon"><SearchIcon /></span>
+            <input
+              className="pts-search-input"
+              type="text"
+              placeholder="Search by name, email or phone..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className="pts-summary-row">
+          {[
+            { label: 'Total Patients', num: patients.length, color: '#1a6b4a' },
+            { label: 'Male Patients', num: patients.filter((p) => p.gender === 'male').length, color: '#3b82f6' },
+            { label: 'Female Patients', num: patients.filter((p) => p.gender === 'female').length, color: '#ec4899' },
+          ].map((s) => (
+            <div
+              key={s.label}
+              className="pts-summary-card"
+              style={{ '--card-accent': s.color }}
+            >
+              <div className="pts-summary-num">{s.num}</div>
+              <div className="pts-summary-label">{s.label}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="pts-section">
+          {loading ? (
+            <div className="pts-empty-state">Loading patients...</div>
+          ) : filtered.length === 0 ? (
+            <div className="pts-empty-state">
+              <div className="pts-empty-icon"><UsersIcon /></div>
+              <div className="pts-empty-text">No patients found</div>
+            </div>
+          ) : (
+            <div className="pts-table-wrap">
+              <table className="pts-table">
+                <thead>
+                  <tr>
+                    <th>Patient</th>
+                    <th>Phone</th>
+                    <th>Age</th>
+                    <th>Gender</th>
+                    <th>Registered On</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filtered.map((patient) => {
+                    const genderLower = (patient.gender || '').toLowerCase();
+                    return (
+                      <tr key={patient._id}>
+                        <td>
+                          <div className="pts-name-cell">
+                            <div
+                              className="pts-avatar"
+                              style={{ background: getColor(patient.fullName) }}
+                            >
+                              {patient.fullName?.[0]?.toUpperCase() || 'P'}
+                            </div>
+                            <div>
+                              <div className="pts-name">{patient.fullName}</div>
+                              <div className="pts-email">{patient.email}</div>
+                            </div>
+                          </div>
+                        </td>
+                        <td>{patient.phone}</td>
+                        <td>{patient.age ? `${patient.age} yrs` : 'N/A'}</td>
+                        <td>
+                          <span className={`pts-gender-badge ${genderLower}`}>
+                            {patient.gender || 'N/A'}
+                          </span>
+                        </td>
+                        <td>{formatDate(patient.createdAt)}</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="pts-view-btn"
+                            onClick={() => handleViewPatient(patient)}
+                          >
+                            View Details
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </div>
-
-      <div className="pts-summary-row">
-        {[
-          { label: 'Total Patients', num: patients.length, color: '#1a6b4a' },
-          { label: 'Male Patients', num: patients.filter((p) => p.gender === 'male').length, color: '#3b82f6' },
-          { label: 'Female Patients', num: patients.filter((p) => p.gender === 'female').length, color: '#ec4899' },
-        ].map((s) => (
-          <div
-            key={s.label}
-            className="pts-summary-card"
-            style={{ '--card-accent': s.color }}
-          >
-            <div className="pts-summary-num">{s.num}</div>
-            <div className="pts-summary-label">{s.label}</div>
-          </div>
-        ))}
-      </div>
-
-      <div className="pts-section">
-        {loading ? (
-          <div className="pts-empty-state">Loading patients...</div>
-        ) : filtered.length === 0 ? (
-          <div className="pts-empty-state">
-            <div className="pts-empty-icon"><UsersIcon /></div>
-            <div className="pts-empty-text">No patients found</div>
-          </div>
-        ) : (
-          <div className="pts-table-wrap">
-            <table className="pts-table">
-              <thead>
-                <tr>
-                  <th>Patient</th>
-                  <th>Phone</th>
-                  <th>Age</th>
-                  <th>Gender</th>
-                  <th>Registered On</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((patient) => {
-                  const genderLower = (patient.gender || '').toLowerCase();
-                  return (
-                    <tr key={patient._id}>
-                      <td>
-                        <div className="pts-name-cell">
-                          <div
-                            className="pts-avatar"
-                            style={{ background: getColor(patient.fullName) }}
-                          >
-                            {patient.fullName?.[0]?.toUpperCase() || 'P'}
-                          </div>
-                          <div>
-                            <div className="pts-name">{patient.fullName}</div>
-                            <div className="pts-email">{patient.email}</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td>{patient.phone}</td>
-                      <td>{patient.age ? `${patient.age} yrs` : 'N/A'}</td>
-                      <td>
-                        <span className={`pts-gender-badge ${genderLower}`}>
-                          {patient.gender || 'N/A'}
-                        </span>
-                      </td>
-                      <td>{formatDate(patient.createdAt)}</td>
-                      <td>
-                        <button
-                          type="button"
-                          className="pts-view-btn"
-                          onClick={() => handleViewPatient(patient)}
-                        >
-                          View Details
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-    </div>
+    </>
   );
 };
 

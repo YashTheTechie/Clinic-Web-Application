@@ -173,11 +173,9 @@ textarea:focus-visible {
 @keyframes pageFadeIn {
   from {
     opacity: 0;
-    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -188,7 +186,7 @@ textarea:focus-visible {
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
@@ -199,7 +197,7 @@ textarea:focus-visible {
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: none;
   }
 }
 

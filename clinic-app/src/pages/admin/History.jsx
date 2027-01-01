@@ -1,27 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import './History.css';
 
-const styles = {
-  wrapper: { fontFamily: 'Plus Jakarta Sans, sans-serif' },
-  topRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '12px' },
-  pageTitle: { fontSize: '22px', fontWeight: '800', color: '#1a1a1a' },
-  searchInput: { padding: '10px 16px', border: '1.5px solid #e0e0e0', borderRadius: '10px', fontSize: '14px', outline: 'none', fontFamily: 'inherit', width: '260px' },
-  section: { background: 'white', borderRadius: '16px', padding: '24px', boxShadow: '0 2px 12px rgba(0,0,0,0.05)' },
-  table: { width: '100%', borderCollapse: 'collapse' },
-  th: { textAlign: 'left', fontSize: '12px', fontWeight: '600', color: '#999', textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 16px', borderBottom: '1px solid #f0f0f0' },
-  td: { padding: '14px 16px', fontSize: '14px', color: '#333', borderBottom: '1px solid #f9f9f9' },
-  nameCell: { display: 'flex', alignItems: 'center', gap: '10px' },
-  avatar: { width: '34px', height: '34px', background: '#d4eddf', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1a6b4a', fontWeight: '700', fontSize: '14px', flexShrink: 0 },
-  badge: { display: 'inline-block', padding: '4px 12px', borderRadius: '99px', fontSize: '12px', fontWeight: '600', color: '#065f46', background: '#d1fae5' },
-  viewBtn: { padding: '6px 14px', background: '#f0faf5', color: '#1a6b4a', border: '1px solid #d4eddf', borderRadius: '8px', fontSize: '13px', fontWeight: '600', textDecoration: 'none', display: 'inline-block' },
-  emptyState: { textAlign: 'center', padding: '60px 0', color: '#999' },
-  emptyIcon: { fontSize: '48px', marginBottom: '12px' },
-  summaryRow: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', marginBottom: '24px' },
-  summaryCard: (color) => ({ background: 'white', borderRadius: '14px', padding: '20px 24px', boxShadow: '0 2px 12px rgba(0,0,0,0.05)', borderLeft: `4px solid ${color}` }),
-  summaryNum: { fontSize: '30px', fontWeight: '800', color: '#1a1a1a' },
-  summaryLabel: { fontSize: '13px', color: '#999', marginTop: '4px' },
-  countBadge: { background: '#d1fae5', color: '#065f46', fontSize: '12px', fontWeight: '700', padding: '2px 8px', borderRadius: '99px', marginLeft: '6px' },
-};
+const SearchIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="11" cy="11" r="8" />
+    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+  </svg>
+);
+
+const HistoryEmptyIcon = () => (
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+    <path d="M3 3v5h5" />
+    <path d="M12 7v5l4 2" />
+  </svg>
+);
 
 const History = () => {
   const [search, setSearch] = useState('');
@@ -46,89 +40,115 @@ const History = () => {
     fetchHistory();
   }, []);
 
+  const query = search.toLowerCase();
   const filtered = history.filter((a) =>
-    a.name.toLowerCase().includes(search.toLowerCase()) ||
-    a.service.toLowerCase().includes(search.toLowerCase())
+    (a.name || '').toLowerCase().includes(query) ||
+    (a.service || '').toLowerCase().includes(query)
   );
 
+  const now = new Date();
+  const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  const thisWeekCount = history.filter((a) => new Date(a.updatedAt) > weekAgo).length;
+  const thisMonthCount = history.filter((a) => {
+    const d = new Date(a.updatedAt);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  }).length;
+
   return (
-    <div style={styles.wrapper}>
-      <div style={styles.topRow}>
-        <h1 style={styles.pageTitle}>
+    <div className="hist-wrapper fade-in-up">
+      <div className="hist-top-row">
+        <h1 className="hist-page-title">
           Appointment History
-          <span style={styles.countBadge}>{filtered.length}</span>
+          <span className="hist-count-badge">{filtered.length}</span>
         </h1>
-        <input
-          style={styles.searchInput}
-          type="text"
-          placeholder="Search patient or service..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+        <div className="hist-search-wrap">
+          <span className="hist-search-icon"><SearchIcon /></span>
+          <input
+            className="hist-search-input"
+            type="text"
+            placeholder="Search patient or service..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
       </div>
 
-      <div style={styles.summaryRow}>
+      <div className="hist-summary-row">
         {[
           { label: 'Total Attended', num: history.length, color: '#10b981' },
-          { label: 'This Week', num: history.filter(a => new Date(a.updatedAt) > new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)).length, color: '#3b82f6' },
-          { label: 'This Month', num: history.filter(a => new Date(a.updatedAt).getMonth() === new Date().getMonth()).length, color: '#1a6b4a' },
+          { label: 'This Week', num: thisWeekCount, color: '#3b82f6' },
+          { label: 'This Month', num: thisMonthCount, color: '#1a6b4a' },
         ].map((s) => (
-          <div key={s.label} style={styles.summaryCard(s.color)}>
-            <div style={styles.summaryNum}>{s.num}</div>
-            <div style={styles.summaryLabel}>{s.label}</div>
+          <div
+            key={s.label}
+            className="hist-summary-card"
+            style={{ '--card-accent': s.color }}
+          >
+            <div className="hist-summary-num">{s.num}</div>
+            <div className="hist-summary-label">{s.label}</div>
           </div>
         ))}
       </div>
 
-      <div style={styles.section}>
+      <div className="hist-section">
         {loading ? (
-          <div style={styles.emptyState}>Loading history...</div>
+          <div className="hist-empty-state">Loading history...</div>
         ) : filtered.length === 0 ? (
-          <div style={styles.emptyState}>
-            <div style={styles.emptyIcon}>📭</div>
-            <div>No history found</div>
+          <div className="hist-empty-state">
+            <div className="hist-empty-icon"><HistoryEmptyIcon /></div>
+            <div className="hist-empty-text">No history found</div>
           </div>
         ) : (
-          <table style={styles.table}>
-            <thead>
-              <tr>
-                <th style={styles.th}>Patient</th>
-                <th style={styles.th}>Service</th>
-                <th style={styles.th}>Date</th>
-                <th style={styles.th}>Slot</th>
-                <th style={styles.th}>Status</th>
-                <th style={styles.th}>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((appt) => (
-                <tr key={appt._id}>
-                  <td style={styles.td}>
-                    <div style={styles.nameCell}>
-                      <div style={styles.avatar}>{appt.name[0]}</div>
-                      <div>
-                        <div style={{ fontWeight: '600' }}>{appt.name}</div>
-                        <div style={{ fontSize: '12px', color: '#999' }}>{appt.phone}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td style={styles.td}>{appt.service}</td>
-                  <td style={styles.td}>
-                    {new Date(appt.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-                  </td>
-                  <td style={styles.td}>{appt.slot}</td>
-                  <td style={styles.td}>
-                    <span style={styles.badge}>Attended</span>
-                  </td>
-                  <td style={styles.td}>
-                    <Link to={`/admin/appointments/${appt._id}`} style={styles.viewBtn}>
-                      View
-                    </Link>
-                  </td>
+          <div className="hist-table-wrap">
+            <table className="hist-table">
+              <thead>
+                <tr>
+                  <th>Patient</th>
+                  <th>Service</th>
+                  <th>Date</th>
+                  <th>Slot</th>
+                  <th>Status</th>
+                  <th>Action</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {filtered.map((appt) => (
+                  <tr key={appt._id}>
+                    <td>
+                      <div className="hist-name-cell">
+                        <div className="hist-avatar">
+                          {appt.name ? appt.name[0].toUpperCase() : '?'}
+                        </div>
+                        <div>
+                          <div className="hist-name">{appt.name || 'Unknown'}</div>
+                          <div className="hist-phone">{appt.phone || ''}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>{appt.service || 'N/A'}</td>
+                    <td>
+                      {appt.date
+                        ? new Date(appt.date).toLocaleDateString('en-IN', {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric',
+                          })
+                        : 'N/A'}
+                    </td>
+                    <td>{appt.slot || 'N/A'}</td>
+                    <td>
+                      <span className="hist-badge">Attended</span>
+                    </td>
+                    <td>
+                      <Link to={`/admin/appointments/${appt._id}`} className="hist-view-btn">
+                        View
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>

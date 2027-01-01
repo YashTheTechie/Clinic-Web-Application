@@ -31,8 +31,11 @@
   flex-direction: column;
   position: fixed;
   top: 0;
+  bottom: 0;
   left: 0;
   height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   z-index: 100;
   transition: transform 0.3s var(--ease-smooth), background-color var(--transition-base);
 }
@@ -45,6 +48,7 @@
 .adm-sidebar-top {
   padding: 24px 20px 20px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
 }
 
 .adm-sidebar-header {
@@ -127,6 +131,7 @@
 /* Navigation */
 .adm-sidebar-nav {
   flex: 1;
+  min-height: 0;
   padding: 18px 12px;
   display: flex;
   flex-direction: column;
@@ -185,6 +190,7 @@
 .adm-sidebar-bottom {
   padding: 14px 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
 }
 
 .adm-logout-btn {
