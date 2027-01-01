@@ -1,69 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-
-const styles = {
-  wrapper: { fontFamily: 'Plus Jakarta Sans, sans-serif' },
-  welcome: { marginBottom: '28px' },
-  welcomeTitle: { fontSize: '24px', fontWeight: '800', color: '#1a1a1a', marginBottom: '4px' },
-  welcomeDesc: { fontSize: '15px', color: '#666' },
-  statsGrid: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', marginBottom: '20px' },
-  statsGrid2: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', marginBottom: '20px' },
-  statsGrid3: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', marginBottom: '32px' },
-  statCard: (color) => ({
-    background: 'white', borderRadius: '16px', padding: '24px',
-    boxShadow: '0 2px 12px rgba(0,0,0,0.05)', borderLeft: `4px solid ${color}`,
-    display: 'flex', flexDirection: 'column', gap: '8px', textDecoration: 'none',
-    transition: 'transform 0.15s ease, box-shadow 0.15s ease',
-  }),
-  statTop: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' },
-  statLabel: { fontSize: '13px', color: '#999', fontWeight: '500' },
-  statIcon: (color) => ({
-    width: '44px', height: '44px', background: color + '18', color,
-    borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-  }),
-  statNum: { fontSize: '36px', fontWeight: '800', color: '#1a1a1a' },
-  statFooter: { fontSize: '12px', color: '#999' },
-  section: { background: 'white', borderRadius: '16px', padding: '24px', boxShadow: '0 2px 12px rgba(0,0,0,0.05)', marginBottom: '24px' },
-  sectionTop: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' },
-  sectionTitle: { fontSize: '17px', fontWeight: '700', color: '#1a1a1a' },
-  viewAll: { fontSize: '13px', color: '#1a6b4a', fontWeight: '600', textDecoration: 'none' },
-  table: { width: '100%', borderCollapse: 'collapse' },
-  th: { textAlign: 'left', fontSize: '12px', fontWeight: '600', color: '#999', textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 16px', borderBottom: '1px solid #f0f0f0' },
-  td: { padding: '14px 16px', fontSize: '14px', color: '#333', borderBottom: '1px solid #f9f9f9' },
-  badge: (status) => {
-    const s = status?.toLowerCase();
-    const map = {
-      attended: { color: '#065f46', bg: '#d1fae5' },
-      completed: { color: '#065f46', bg: '#d1fae5' },
-      cancelled: { color: '#991b1b', bg: '#fee2e2' },
-      pending: { color: '#92400e', bg: '#fef3c7' },
-    };
-    const c = map[s] || map.pending;
-    return { display: 'inline-block', padding: '4px 12px', borderRadius: '99px', fontSize: '12px', fontWeight: '600', color: c.color, background: c.bg };
-  },
-  payBadge: (label) => {
-    const map = {
-      Paid: { color: '#065f46', bg: '#d1fae5' },
-      Failed: { color: '#991b1b', bg: '#fee2e2' },
-      'Awaiting Bill': { color: '#4b5563', bg: '#f3f4f6' },
-      'Clinic Pending': { color: '#92400e', bg: '#fef3c7' },
-      Pending: { color: '#92400e', bg: '#fef3c7' },
-    };
-    const c = map[label] || map.Pending;
-    return { display: 'inline-block', padding: '4px 10px', borderRadius: '99px', fontSize: '12px', fontWeight: '600', color: c.color, background: c.bg };
-  },
-  payCell: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '4px' },
-  payAmount: { fontSize: '12px', color: '#555', fontWeight: '700' },
-  viewBtn: { padding: '6px 14px', background: '#f0faf5', color: '#1a6b4a', border: '1px solid #d4eddf', borderRadius: '8px', fontSize: '13px', fontWeight: '600', cursor: 'pointer', textDecoration: 'none', display: 'inline-block' },
-  avatar: { width: '34px', height: '34px', background: '#d4eddf', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1a6b4a', fontWeight: '700', fontSize: '14px' },
-  nameCell: { display: 'flex', alignItems: 'center', gap: '10px' },
-  actionsGrid: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' },
-  actionCard: { background: '#f9fafb', border: '1px solid #eef2f0', borderRadius: '14px', padding: '24px', textAlign: 'center', textDecoration: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center' },
-  actionIconWrap: { width: '48px', height: '48px', borderRadius: '12px', background: '#e6f4ed', color: '#1a6b4a', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px' },
-  actionTitle: { fontSize: '15px', fontWeight: '700', color: '#1a1a1a', marginBottom: '4px' },
-  actionDesc: { fontSize: '13px', color: '#999' },
-  emptyState: { textAlign: 'center', padding: '40px 0', color: '#999' },
-};
+import './Dashboard.css';
 
 const CardIcon = ({ name }) => {
   const props = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' };
@@ -95,12 +32,15 @@ const CardIcon = ({ name }) => {
 
 const getApptTotal = (a) => Number(a.consultationFee || 0) + Number(a.medicineFee || 0);
 
-const getPaymentBadgeLabel = (a) => {
+const getPaymentBadgeInfo = (a) => {
   const total = getApptTotal(a);
-  if (a.paymentStatus === 'paid') return 'Paid';
-  if (a.paymentStatus === 'failed') return 'Failed';
-  if (total <= 0) return 'Awaiting Bill';
-  return a.paymentMode === 'clinic' ? 'Clinic Pending' : 'Pending';
+  if (a.paymentStatus === 'paid') return { label: 'Paid', cls: 'paid' };
+  if (a.paymentStatus === 'failed') return { label: 'Failed', cls: 'failed' };
+  if (total <= 0) return { label: 'Awaiting Bill', cls: 'awaiting' };
+  return {
+    label: a.paymentMode === 'clinic' ? 'Clinic Pending' : 'Pending',
+    cls: 'pending',
+  };
 };
 
 const isCompletedStatus = (status) => {
@@ -130,7 +70,7 @@ const Dashboard = () => {
         if (!adminToken) { setLoading(false); return; }
 
         const headers = {
-          'Authorization': `Bearer ${adminToken}`,
+          Authorization: `Bearer ${adminToken}`,
           'Content-Type': 'application/json',
         };
 
@@ -193,150 +133,140 @@ const Dashboard = () => {
   }, []);
 
   const row1 = [
-    { label: 'Total Patients', num: stats.totalPatients, icon: 'patients', color: '#1a6b4a', footer: 'Registered patients', path: '/admin/patients' },
-    { label: 'Total Appointments', num: stats.totalAppointments, icon: 'calendar', color: '#3b82f6', footer: 'All time', path: '/admin/appointments' },
-    { label: 'Pending', num: stats.pendingTotal, icon: 'pending', color: '#f4a535', footer: 'Awaiting attendance', path: '/admin/appointments' },
+    { label: 'Total Patients', num: stats.totalPatients, icon: 'patients', color: '#1a6b4a', bg: 'rgba(26, 107, 74, 0.14)', footer: 'Registered patients', path: '/admin/patients' },
+    { label: 'Total Appointments', num: stats.totalAppointments, icon: 'calendar', color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.14)', footer: 'All time', path: '/admin/appointments' },
+    { label: 'Pending', num: stats.pendingTotal, icon: 'pending', color: '#f4a535', bg: 'rgba(244, 165, 53, 0.14)', footer: 'Awaiting attendance', path: '/admin/appointments' },
   ];
 
   const row2 = [
-    { label: 'Today Appointments', num: stats.todayAppointments, icon: 'clock', color: '#8b5cf6', footer: new Date().toLocaleDateString('en-IN'), path: '/admin/calendar' },
-    { label: 'Attended Today', num: stats.attendedToday, icon: 'check', color: '#10b981', footer: 'Completed today', path: '/admin/history' },
-    { label: 'Total Cancelled', num: stats.totalCancelled, icon: 'cancel', color: '#ef4444', footer: 'All time', path: '/admin/appointments' },
+    { label: 'Today Appointments', num: stats.todayAppointments, icon: 'clock', color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.14)', footer: new Date().toLocaleDateString('en-IN'), path: '/admin/calendar' },
+    { label: 'Attended Today', num: stats.attendedToday, icon: 'check', color: '#10b981', bg: 'rgba(16, 185, 129, 0.14)', footer: 'Completed today', path: '/admin/history' },
+    { label: 'Total Cancelled', num: stats.totalCancelled, icon: 'cancel', color: '#ef4444', bg: 'rgba(239, 68, 68, 0.14)', footer: 'All time', path: '/admin/appointments' },
   ];
 
   const row3 = [
-    { label: "Today's Collection", num: `₹${stats.todayRevenue.toLocaleString('en-IN')}`, icon: 'rupee', color: '#059669', footer: 'Paid today', path: '/admin/history' },
-    { label: "This Month's Revenue", num: `₹${stats.monthRevenue.toLocaleString('en-IN')}`, icon: 'wallet', color: '#0f766e', footer: new Date().toLocaleString('en-IN', { month: 'long', year: 'numeric' }), path: '/admin/history' },
-    { label: 'Pending Payments', num: stats.pendingPayments, icon: 'pending', color: '#d97706', footer: 'Attended but unpaid', path: '/admin/history' },
+    { label: "Today's Collection", num: `₹${stats.todayRevenue.toLocaleString('en-IN')}`, icon: 'rupee', color: '#059669', bg: 'rgba(5, 150, 105, 0.14)', footer: 'Paid today', path: '/admin/history' },
+    { label: "This Month's Revenue", num: `₹${stats.monthRevenue.toLocaleString('en-IN')}`, icon: 'wallet', color: '#0f766e', bg: 'rgba(15, 118, 110, 0.14)', footer: new Date().toLocaleString('en-IN', { month: 'long', year: 'numeric' }), path: '/admin/history' },
+    { label: 'Pending Payments', num: stats.pendingPayments, icon: 'pending', color: '#d97706', bg: 'rgba(217, 119, 6, 0.14)', footer: 'Attended but unpaid', path: '/admin/history' },
   ];
 
+  const renderStatRow = (items, extraClass = '') => (
+    <div className={`db-stats-grid ${extraClass}`}>
+      {items.map((s) => (
+        <Link
+          key={s.label}
+          to={s.path}
+          className="db-stat-card"
+          style={{ '--card-accent': s.color, '--card-accent-bg': s.bg }}
+        >
+          <div className="db-stat-top">
+            <span className="db-stat-label">{s.label}</span>
+            <div className="db-stat-icon"><CardIcon name={s.icon} /></div>
+          </div>
+          <div className="db-stat-num">{loading ? '...' : s.num}</div>
+          <div className="db-stat-footer">{s.footer}</div>
+        </Link>
+      ))}
+    </div>
+  );
+
   return (
-    <div style={styles.wrapper}>
-      <div style={styles.welcome}>
-        <h1 style={styles.welcomeTitle}>Welcome Back, Dr. Priyanka!</h1>
-        <p style={styles.welcomeDesc}>Here is your clinic overview for today.</p>
+    <div className="db-wrapper fade-in-up">
+      <div className="db-welcome">
+        <h1 className="db-welcome-title">Welcome Back, Dr. Priyanka!</h1>
+        <p className="db-welcome-desc">Here is your clinic overview for today.</p>
       </div>
 
-      <div style={styles.statsGrid}>
-        {row1.map((s) => (
-          <Link key={s.label} to={s.path} style={styles.statCard(s.color)}>
-            <div style={styles.statTop}>
-              <span style={styles.statLabel}>{s.label}</span>
-              <div style={styles.statIcon(s.color)}><CardIcon name={s.icon} /></div>
-            </div>
-            <div style={styles.statNum}>{loading ? '...' : s.num}</div>
-            <div style={styles.statFooter}>{s.footer}</div>
-          </Link>
-        ))}
-      </div>
+      {renderStatRow(row1)}
+      {renderStatRow(row2)}
+      {renderStatRow(row3, 'last')}
 
-      <div style={styles.statsGrid2}>
-        {row2.map((s) => (
-          <Link key={s.label} to={s.path} style={styles.statCard(s.color)}>
-            <div style={styles.statTop}>
-              <span style={styles.statLabel}>{s.label}</span>
-              <div style={styles.statIcon(s.color)}><CardIcon name={s.icon} /></div>
-            </div>
-            <div style={styles.statNum}>{loading ? '...' : s.num}</div>
-            <div style={styles.statFooter}>{s.footer}</div>
-          </Link>
-        ))}
-      </div>
-
-      <div style={styles.statsGrid3}>
-        {row3.map((s) => (
-          <Link key={s.label} to={s.path} style={styles.statCard(s.color)}>
-            <div style={styles.statTop}>
-              <span style={styles.statLabel}>{s.label}</span>
-              <div style={styles.statIcon(s.color)}><CardIcon name={s.icon} /></div>
-            </div>
-            <div style={styles.statNum}>{loading ? '...' : s.num}</div>
-            <div style={styles.statFooter}>{s.footer}</div>
-          </Link>
-        ))}
-      </div>
-
-      <div style={styles.section}>
-        <div style={styles.sectionTop}>
-          <span style={styles.sectionTitle}>Today's Appointments</span>
-          <Link to="/admin/appointments" style={styles.viewAll}>View All</Link>
+      <div className="db-section">
+        <div className="db-section-top">
+          <span className="db-section-title">Today&apos;s Appointments</span>
+          <Link to="/admin/appointments" className="db-view-all">View All</Link>
         </div>
+
         {loading ? (
-          <div style={styles.emptyState}>Loading...</div>
+          <div className="db-empty-state">Loading...</div>
         ) : todayAppts.length === 0 ? (
-          <div style={styles.emptyState}>No appointments today</div>
+          <div className="db-empty-state">No appointments today</div>
         ) : (
-          <table style={styles.table}>
-            <thead>
-              <tr>
-                <th style={styles.th}>Patient</th>
-                <th style={styles.th}>Service</th>
-                <th style={styles.th}>Time Slot</th>
-                <th style={styles.th}>Status</th>
-                <th style={styles.th}>Payment</th>
-                <th style={styles.th}>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {todayAppts.map((appt) => {
-                const apptId = appt._id || appt.id;
-                const completed = isCompletedStatus(appt.status);
-                const total = getApptTotal(appt);
-                const payLabel = getPaymentBadgeLabel(appt);
-                return (
-                  <tr key={apptId}>
-                    <td style={styles.td}>
-                      <div style={styles.nameCell}>
-                        <div style={styles.avatar}>
-                          {appt.name ? appt.name[0].toUpperCase() : '?'}
+          <div className="db-table-wrap">
+            <table className="db-table">
+              <thead>
+                <tr>
+                  <th>Patient</th>
+                  <th>Service</th>
+                  <th>Time Slot</th>
+                  <th>Status</th>
+                  <th>Payment</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {todayAppts.map((appt) => {
+                  const apptId = appt._id || appt.id;
+                  const statusLower = (appt.status || 'pending').toLowerCase();
+                  const completed = isCompletedStatus(appt.status);
+                  const total = getApptTotal(appt);
+                  const payInfo = getPaymentBadgeInfo(appt);
+
+                  return (
+                    <tr key={apptId}>
+                      <td>
+                        <div className="db-name-cell">
+                          <div className="db-avatar">
+                            {appt.name ? appt.name[0].toUpperCase() : '?'}
+                          </div>
+                          <span>{appt.name || 'Unknown'}</span>
                         </div>
-                        {appt.name || 'Unknown'}
-                      </div>
-                    </td>
-                    <td style={styles.td}>{appt.service || 'General'}</td>
-                    <td style={styles.td}>{appt.slot}</td>
-                    <td style={styles.td}>
-                      <span style={styles.badge(appt.status)}>
-                        {appt.status || 'Pending'}
-                      </span>
-                    </td>
-                    <td style={styles.td}>
-                      {completed ? (
-                        <div style={styles.payCell}>
-                          <span style={styles.payBadge(payLabel)}>{payLabel}</span>
-                          {total > 0 && <span style={styles.payAmount}>₹{total}</span>}
-                        </div>
-                      ) : (
-                        <span style={{ color: '#bbb' }}>—</span>
-                      )}
-                    </td>
-                    <td style={styles.td}>
-                      <Link to={`/admin/appointments/${apptId}`} style={styles.viewBtn}>
-                        View
-                      </Link>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                      </td>
+                      <td>{appt.service || 'General'}</td>
+                      <td>{appt.slot}</td>
+                      <td>
+                        <span className={`db-badge ${statusLower}`}>
+                          {appt.status || 'Pending'}
+                        </span>
+                      </td>
+                      <td>
+                        {completed ? (
+                          <div className="db-pay-cell">
+                            <span className={`db-pay-badge ${payInfo.cls}`}>{payInfo.label}</span>
+                            {total > 0 && <span className="db-pay-amount">₹{total}</span>}
+                          </div>
+                        ) : (
+                          <span className="db-dash">—</span>
+                        )}
+                      </td>
+                      <td>
+                        <Link to={`/admin/appointments/${apptId}`} className="db-view-btn">
+                          View
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 
-      <div style={styles.section}>
-        <div style={styles.sectionTop}>
-          <span style={styles.sectionTitle}>Quick Actions</span>
+      <div className="db-section">
+        <div className="db-section-top">
+          <span className="db-section-title">Quick Actions</span>
         </div>
-        <div style={styles.actionsGrid}>
+        <div className="db-actions-grid">
           {[
             { icon: 'calendar', title: 'Appointment Calendar', desc: 'View monthly schedule and slots', path: '/admin/calendar' },
             { icon: 'history', title: 'View History', desc: 'See all attended appointments', path: '/admin/history' },
             { icon: 'globe', title: 'Patient Website', desc: 'Go to the patient facing website', path: '/' },
           ].map((action) => (
-            <Link key={action.title} to={action.path} style={styles.actionCard}>
-              <div style={styles.actionIconWrap}><CardIcon name={action.icon} /></div>
-              <div style={styles.actionTitle}>{action.title}</div>
-              <div style={styles.actionDesc}>{action.desc}</div>
+            <Link key={action.title} to={action.path} className="db-action-card">
+              <div className="db-action-icon-wrap"><CardIcon name={action.icon} /></div>
+              <div className="db-action-title">{action.title}</div>
+              <div className="db-action-desc">{action.desc}</div>
             </Link>
           ))}
         </div>

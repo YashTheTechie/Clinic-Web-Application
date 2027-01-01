@@ -1,34 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import axiosInstance from '../../utils/axiosInstance';
-
-const styles = {
-  pageWrapper: { minHeight: '100vh', display: 'flex', fontFamily: 'Plus Jakarta Sans, sans-serif', background: '#f0faf5' },
-  leftPanel: { width: '45%', background: '#1a6b4a', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '60px 48px', color: 'white' },
-  logoCircle: { width: '72px', height: '72px', background: 'rgba(255,255,255,0.15)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '32px', fontWeight: '800', color: 'white', marginBottom: '24px' },
-  clinicName: { fontSize: '28px', fontWeight: '800', color: 'white', marginBottom: '4px' },
-  clinicSub: { fontSize: '14px', color: '#a8d5bc', marginBottom: '48px' },
-  panelTitle: { fontSize: '22px', fontWeight: '700', color: 'white', marginBottom: '12px', textAlign: 'center' },
-  panelDesc: { fontSize: '15px', color: '#a8d5bc', lineHeight: '1.7', textAlign: 'center', marginBottom: '48px' },
-  featureList: { display: 'flex', flexDirection: 'column', gap: '16px', width: '100%' },
-  featureItem: { display: 'flex', gap: '12px', alignItems: 'center' },
-  featureIcon: { width: '40px', height: '40px', background: 'rgba(255,255,255,0.12)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', flexShrink: 0 },
-  featureText: { fontSize: '14px', color: '#d4eddf' },
-  rightPanel: { flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px 48px' },
-  formBox: { background: 'white', borderRadius: '20px', padding: '48px', boxShadow: '0 4px 30px rgba(0,0,0,0.08)', width: '100%', maxWidth: '420px' },
-  formTitle: { fontSize: '26px', fontWeight: '800', color: '#1a1a1a', marginBottom: '6px' },
-  formDesc: { fontSize: '14px', color: '#999', marginBottom: '32px' },
-  formGroup: { marginBottom: '20px' },
-  label: { display: 'block', fontSize: '13px', fontWeight: '600', color: '#444', marginBottom: '6px' },
-  input: { width: '100%', padding: '13px 16px', border: '1.5px solid #e0e0e0', borderRadius: '10px', fontSize: '15px', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', transition: 'border 0.2s' },
-  passwordBox: { position: 'relative' },
-  eyeBtn: { position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#888', padding: 0 },
-  submitBtn: { width: '100%', padding: '14px', background: '#1a6b4a', color: 'white', border: 'none', borderRadius: '10px', fontSize: '16px', fontWeight: '700', cursor: 'pointer', fontFamily: 'inherit', marginTop: '8px' },
-  errorBox: { background: '#fff0f0', border: '1px solid #ffcccc', borderRadius: '10px', padding: '12px 16px', marginBottom: '20px' },
-  errorText: { fontSize: '14px', color: '#cc0000' },
-  backLink: { display: 'block', textAlign: 'center', marginTop: '20px', fontSize: '14px', color: '#1a6b4a', fontWeight: '600', textDecoration: 'none' },
-  badge: { display: 'inline-block', background: '#fff8e6', color: '#b07800', fontSize: '12px', fontWeight: '600', padding: '4px 12px', borderRadius: '99px', marginBottom: '24px', border: '1px solid #f4d58d' },
-};
+import { useTheme } from '../../context/ThemeContext';
+import './AdminLogin.css';
 
 const LoginIcon = ({ name, size = 18 }) => {
   const props = {
@@ -94,10 +68,30 @@ const LoginIcon = ({ name, size = 18 }) => {
           <line x1="2" y1="2" x2="22" y2="22" />
         </svg>
       );
+    case 'sun':
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      );
+    case 'moon':
+      return (
+        <svg {...props}>
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      );
     default:
       return null;
   }
 };
+
+const features = [
+  { icon: 'stats', text: 'View clinic statistics and patient count' },
+  { icon: 'calendar', text: 'Manage and attend appointments' },
+  { icon: 'rx', text: 'Add prescriptions for patients' },
+  { icon: 'history', text: 'View complete appointment history' },
+];
 
 const AdminLogin = () => {
   const [form, setForm] = useState({ username: '', password: '' });
@@ -105,8 +99,12 @@ const AdminLogin = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
+  const { isDark, toggleTheme } = useTheme();
 
-  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+    if (error) setError('');
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -133,51 +131,58 @@ const AdminLogin = () => {
   };
 
   return (
-    <div style={styles.pageWrapper}>
+    <div className="al-wrapper">
+      <button
+        type="button"
+        className="al-theme-btn"
+        onClick={toggleTheme}
+        aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+        title={isDark ? 'Light mode' : 'Dark mode'}
+      >
+        <LoginIcon name={isDark ? 'sun' : 'moon'} size={18} />
+      </button>
+
       {/* Left Panel */}
-      <div style={styles.leftPanel}>
-        <div style={styles.logoCircle}>H</div>
-        <div style={styles.clinicName}>HomeoEase Clinic</div>
-        <div style={styles.clinicSub}>Chembur Camp, Mumbai</div>
-        <div style={styles.panelTitle}>Doctor Admin Panel</div>
-        <div style={styles.panelDesc}>
-          Manage your clinic, appointments and patient records all from one simple dashboard.
-        </div>
-        <div style={styles.featureList}>
-          {[
-            { icon: 'stats', text: 'View clinic statistics and patient count' },
-            { icon: 'calendar', text: 'Manage and attend appointments' },
-            { icon: 'rx', text: 'Add prescriptions for patients' },
-            { icon: 'history', text: 'View complete appointment history' },
-          ].map((f) => (
-            <div key={f.text} style={styles.featureItem}>
-              <div style={styles.featureIcon}>
-                <LoginIcon name={f.icon} size={18} />
+      <div className="al-left-panel">
+        <div className="al-left-inner fade-in-up">
+          <div className="al-logo-badge">H</div>
+          <div className="al-clinic-name">HomeoEase Clinic</div>
+          <div className="al-clinic-sub">Chembur Camp, Mumbai</div>
+          <div className="al-panel-title">Doctor Admin Panel</div>
+          <div className="al-panel-desc">
+            Manage your clinic, appointments and patient records all from one simple dashboard.
+          </div>
+          <div className="al-feature-list">
+            {features.map((f) => (
+              <div key={f.text} className="al-feature-item">
+                <div className="al-feature-icon">
+                  <LoginIcon name={f.icon} size={18} />
+                </div>
+                <div className="al-feature-text">{f.text}</div>
               </div>
-              <div style={styles.featureText}>{f.text}</div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
 
       {/* Right Panel Form Layout */}
-      <div style={styles.rightPanel}>
-        <div style={styles.formBox}>
-          <span style={styles.badge}>Admin Access Only</span>
-          <h2 style={styles.formTitle}>Doctor Login</h2>
-          <p style={styles.formDesc}>Enter your credentials to access the admin panel.</p>
+      <div className="al-right-panel">
+        <div className="al-form-box fade-in-up" style={{ animationDelay: '0.08s' }}>
+          <span className="al-badge">Admin Access Only</span>
+          <h2 className="al-form-title">Doctor Login</h2>
+          <p className="al-form-desc">Enter your credentials to access the admin panel.</p>
 
           {error && (
-            <div style={styles.errorBox}>
-              <p style={styles.errorText}>{error}</p>
+            <div className="al-error-box">
+              <p className="al-error-text">{error}</p>
             </div>
           )}
 
           <form onSubmit={handleSubmit}>
-            <div style={styles.formGroup}>
-              <label style={styles.label}>Username</label>
+            <div className="al-form-group">
+              <label className="al-label">Username</label>
               <input
-                style={styles.input}
+                className="al-input"
                 type="text"
                 name="username"
                 placeholder="Enter admin username"
@@ -187,11 +192,11 @@ const AdminLogin = () => {
               />
             </div>
 
-            <div style={styles.formGroup}>
-              <label style={styles.label}>Password</label>
-              <div style={styles.passwordBox}>
+            <div className="al-form-group">
+              <label className="al-label">Password</label>
+              <div className="al-password-box">
                 <input
-                  style={styles.input}
+                  className="al-input with-icon"
                   type={showPass ? 'text' : 'password'}
                   name="password"
                   placeholder="Enter your password"
@@ -201,7 +206,7 @@ const AdminLogin = () => {
                 />
                 <button
                   type="button"
-                  style={styles.eyeBtn}
+                  className="al-eye-btn"
                   onClick={() => setShowPass(!showPass)}
                   aria-label={showPass ? 'Hide password' : 'Show password'}
                 >
@@ -212,14 +217,14 @@ const AdminLogin = () => {
 
             <button
               type="submit"
-              style={{ ...styles.submitBtn, opacity: loading ? 0.7 : 1 }}
+              className="al-submit-btn"
               disabled={loading}
             >
               {loading ? 'Logging in...' : 'Login to Dashboard'}
             </button>
           </form>
 
-          <Link to="/" style={styles.backLink}>
+          <Link to="/" className="al-back-link">
             ← Back to Patient Website
           </Link>
         </div>
