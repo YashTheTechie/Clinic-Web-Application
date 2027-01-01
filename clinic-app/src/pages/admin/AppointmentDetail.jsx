@@ -1,82 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import PrescriptionFiles from '../../components/PrescriptionFiles';
-
-const styles = {
-  wrapper: { fontFamily: 'Plus Jakarta Sans, sans-serif' },
-  backBtn: { display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '14px', color: '#1a6b4a', fontWeight: '600', textDecoration: 'none', marginBottom: '24px', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit', padding: 0 },
-  grid: { display: 'grid', gridTemplateColumns: '1fr 1.4fr', gap: '24px', alignItems: 'flex-start' },
-  card: { background: 'white', borderRadius: '16px', padding: '28px', boxShadow: '0 2px 12px rgba(0,0,0,0.05)', marginBottom: '20px' },
-  cardTitle: { fontSize: '16px', fontWeight: '700', color: '#1a1a1a', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid #f0f0f0' },
-  cardHeaderRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid #f0f0f0' },
-  patientHeader: { display: 'flex', gap: '16px', alignItems: 'center', marginBottom: '20px' },
-  avatar: { width: '60px', height: '60px', background: '#d4eddf', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1a6b4a', fontWeight: '800', fontSize: '24px', flexShrink: 0 },
-  patientName: { fontSize: '20px', fontWeight: '800', color: '#1a1a1a' },
-  patientSub: { fontSize: '13px', color: '#999', marginTop: '2px' },
-  infoGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' },
-  infoItem: { background: '#f9fafb', borderRadius: '10px', padding: '12px 14px' },
-  infoLabel: { fontSize: '11px', color: '#999', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' },
-  infoValue: { fontSize: '14px', color: '#1a1a1a', fontWeight: '600' },
-  issueBox: { background: '#f9fafb', borderRadius: '12px', padding: '16px', lineHeight: '1.7', fontSize: '14px', color: '#444' },
-  badge: (color, bg) => ({ display: 'inline-block', padding: '5px 14px', borderRadius: '99px', fontSize: '13px', fontWeight: '600', color, background: bg }),
-
-  // Billing & Payment styles
-  label: { display: 'block', fontSize: '12px', fontWeight: '600', color: '#555', marginBottom: '6px' },
-  input: { width: '100%', padding: '10px 12px', border: '1.5px solid #e0e0e0', borderRadius: '10px', fontSize: '14px', fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box' },
-  billRow: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' },
-  totalBar: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#f9fafb', border: '1px solid #eef2f0', borderRadius: '10px', padding: '12px 14px', marginTop: '12px', marginBottom: '14px' },
-  totalLabel: { fontSize: '13px', fontWeight: '600', color: '#555' },
-  totalValue: { fontSize: '18px', fontWeight: '800', color: '#1a1a1a' },
-  billBtnGroup: { display: 'flex', gap: '10px', flexWrap: 'wrap' },
-  saveFeeBtn: { flex: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '11px 16px', background: '#1a6b4a', color: 'white', border: 'none', borderRadius: '10px', fontSize: '13px', fontWeight: '700', cursor: 'pointer', fontFamily: 'inherit' },
-  markPaidBtn: { flex: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '11px 16px', background: '#10b981', color: 'white', border: 'none', borderRadius: '10px', fontSize: '13px', fontWeight: '700', cursor: 'pointer', fontFamily: 'inherit' },
-  refreshBtn: { display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '5px 10px', background: '#f3f4f6', color: '#4b5563', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '12px', fontWeight: '600', cursor: 'pointer', fontFamily: 'inherit' },
-  paidBox: { background: '#d1fae5', border: '1px solid #6ee7b7', borderRadius: '12px', padding: '16px' },
-  paidHeader: { display: 'flex', alignItems: 'center', gap: '8px', color: '#065f46', fontWeight: '800', fontSize: '15px', marginBottom: '12px' },
-  paidGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' },
-  paidItemLabel: { fontSize: '11px', color: '#047857', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.04em' },
-  paidItemValue: { fontSize: '13px', color: '#064e3b', fontWeight: '700', marginTop: '2px', wordBreak: 'break-all' },
-  noticeBox: { background: '#f9fafb', borderRadius: '10px', padding: '14px', fontSize: '13px', color: '#6b7280', lineHeight: '1.5' },
-  modeBanner: (isClinic) => ({ display: 'flex', alignItems: 'center', gap: '8px', background: isClinic ? '#fff8e6' : '#fef2f2', border: `1px solid ${isClinic ? '#f4d58d' : '#fecaca'}`, color: isClinic ? '#92400e' : '#991b1b', borderRadius: '10px', padding: '10px 12px', fontSize: '12px', fontWeight: '600', marginBottom: '14px' }),
-  billMsg: (isError) => ({ fontSize: '13px', color: isError ? '#991b1b' : '#065f46', fontWeight: '600', marginTop: '10px' }),
-
-  // MediVault records section
-  vaultItem: { border: '1px solid #eef2f0', borderRadius: '12px', padding: '14px', marginBottom: '12px', background: '#fcfdfd' },
-  vaultCategory: { display: 'inline-block', padding: '3px 10px', borderRadius: '99px', fontSize: '11px', fontWeight: '600', background: '#e0f2fe', color: '#075985', marginBottom: '6px' },
-  vaultTitle: { fontSize: '14px', fontWeight: '700', color: '#1a1a1a', marginBottom: '2px' },
-  vaultMeta: { fontSize: '12px', color: '#888', marginBottom: '8px' },
-  emptyVault: { fontSize: '13px', color: '#999', textAlign: 'center', padding: '16px 0' },
-
-  // Right-aligned sent chat bubbles for Doctor
-  chatThread: { display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px', maxHeight: '380px', overflowY: 'auto', padding: '12px', background: '#f9fafb', borderRadius: '12px' },
-  rightBubble: {
-    alignSelf: 'flex-end',
-    maxWidth: '82%',
-    background: '#1a6b4a',
-    color: 'white',
-    borderRadius: '16px 16px 4px 16px',
-    padding: '14px 16px',
-    lineHeight: '1.6',
-    fontSize: '14px',
-  },
-  msgTime: { fontSize: '11px', color: 'rgba(255,255,255,0.75)', marginTop: '6px', textAlign: 'right' },
-
-  textarea: { width: '100%', padding: '14px 16px', border: '1.5px solid #e0e0e0', borderRadius: '10px', fontSize: '14px', fontFamily: 'inherit', resize: 'vertical', minHeight: '100px', outline: 'none', boxSizing: 'border-box', lineHeight: '1.6' },
-  saveBtn: { padding: '12px 24px', background: '#1a6b4a', color: 'white', border: 'none', borderRadius: '10px', fontSize: '14px', fontWeight: '700', cursor: 'pointer', fontFamily: 'inherit', marginTop: '12px' },
-  attendBtn: { width: '100%', padding: '14px', background: '#10b981', color: 'white', border: 'none', borderRadius: '12px', fontSize: '16px', fontWeight: '700', cursor: 'pointer', fontFamily: 'inherit', marginTop: '8px' },
-  attendedBox: { background: '#d1fae5', borderRadius: '12px', padding: '16px', textAlign: 'center' },
-  attendedText: { color: '#065f46', fontWeight: '700', fontSize: '15px' },
-  confirmOverlay: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 },
-  confirmBox: { background: 'white', borderRadius: '20px', padding: '40px', maxWidth: '420px', width: '90%', textAlign: 'center', boxShadow: '0 20px 60px rgba(0,0,0,0.2)', display: 'flex', flexDirection: 'column', alignItems: 'center' },
-  confirmIconWrap: { width: '60px', height: '60px', borderRadius: '50%', background: '#d1fae5', color: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' },
-  confirmTitle: { fontSize: '20px', fontWeight: '800', color: '#1a1a1a', marginBottom: '8px' },
-  confirmDesc: { fontSize: '14px', color: '#666', lineHeight: '1.6', marginBottom: '28px' },
-  confirmBtns: { display: 'flex', gap: '12px', justifyContent: 'center' },
-  confirmYes: { padding: '12px 28px', background: '#10b981', color: 'white', border: 'none', borderRadius: '10px', fontSize: '15px', fontWeight: '700', cursor: 'pointer', fontFamily: 'inherit' },
-  confirmNo: { padding: '12px 28px', background: '#f4f4f4', color: '#666', border: 'none', borderRadius: '10px', fontSize: '15px', fontWeight: '600', cursor: 'pointer', fontFamily: 'inherit' },
-  savedMsg: { fontSize: '13px', color: '#1a6b4a', fontWeight: '600', marginTop: '8px' },
-  loadingBox: { textAlign: 'center', padding: '80px 0', fontSize: '16px', color: '#999' },
-};
+import './AppointmentDetail.css';
 
 const Icon = ({ name, size = 15 }) => {
   const props = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', style: { flexShrink: 0 } };
@@ -121,12 +46,12 @@ const AppointmentDetail = () => {
   const [billFeedback, setBillFeedback] = useState({ text: '', isError: false });
 
   const adminToken = localStorage.getItem('adminToken');
-  const headers = { Authorization: `Bearer ${adminToken}`, 'Content-Type': 'application/json' };
 
   const fetchAppointment = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true);
     try {
-      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/appointments/${id}`, { headers });
+      const reqHeaders = { Authorization: `Bearer ${adminToken}`, 'Content-Type': 'application/json' };
+      const res = await fetch(`${process.env.REACT_APP_API_URL}/api/appointments/${id}`, { headers: reqHeaders });
       const data = await res.json();
       setAppt(data);
       setStatus(data.status);
@@ -136,7 +61,6 @@ const AppointmentDetail = () => {
       setMedFeeInput(data.medicineFee ? String(data.medicineFee) : '');
       setFeeNoteInput(data.feeNote || '');
 
-      // Fetch patient's MediVault uploaded records (works via patientId or email fallback)
       const patientId = data.patient?._id || data.patient || 'lookup';
       const queryEmail = data.email ? `?email=${encodeURIComponent(data.email)}` : '';
       const vaultRes = await fetch(
@@ -215,7 +139,7 @@ const AppointmentDetail = () => {
     try {
       const res = await fetch(`${process.env.REACT_APP_API_URL}/api/appointments/${id}/attend`, {
         method: 'PATCH',
-        headers,
+        headers: { Authorization: `Bearer ${adminToken}`, 'Content-Type': 'application/json' },
       });
       if (!res.ok) {
         alert('Failed to mark as attended');
@@ -247,7 +171,7 @@ const AppointmentDetail = () => {
     try {
       const res = await fetch(`${process.env.REACT_APP_API_URL}/api/payments/admin/${id}/fee`, {
         method: 'PATCH',
-        headers,
+        headers: { Authorization: `Bearer ${adminToken}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           consultationFee: consultAmt,
           medicineFee: medAmt,
@@ -276,7 +200,7 @@ const AppointmentDetail = () => {
     try {
       const res = await fetch(`${process.env.REACT_APP_API_URL}/api/payments/admin/${id}/mark-paid`, {
         method: 'PATCH',
-        headers,
+        headers: { Authorization: `Bearer ${adminToken}`, 'Content-Type': 'application/json' },
       });
       const data = await res.json();
       if (!res.ok) {
@@ -292,12 +216,12 @@ const AppointmentDetail = () => {
     }
   };
 
-  if (loading) return <div style={styles.loadingBox}>Loading appointment...</div>;
+  if (loading) return <div className="apd-loading-box">Loading appointment...</div>;
 
   if (!appt) return (
-    <div style={{ textAlign: 'center', padding: '80px 0' }}>
-      <h2 style={{ fontSize: '20px', color: '#666' }}>Appointment not found</h2>
-      <Link to="/admin/appointments" style={{ color: '#1a6b4a', fontWeight: '600', marginTop: '12px', display: 'inline-block' }}>
+    <div className="apd-loading-box">
+      <h2 className="apd-not-found-title">Appointment not found</h2>
+      <Link to="/admin/appointments" className="apd-not-found-link">
         Back to Appointments
       </Link>
     </div>
@@ -311,57 +235,60 @@ const AppointmentDetail = () => {
   const isPaymentFailed = appt.paymentStatus === 'failed';
   const isClinicPending = !isPaid && savedTotal > 0 && appt.paymentMode === 'clinic';
 
-  const getPaymentBadgeProps = () => {
-    if (isPaid) return { label: 'Paid', color: '#065f46', bg: '#d1fae5' };
-    if (isPaymentFailed) return { label: 'Failed', color: '#991b1b', bg: '#fee2e2' };
-    if (savedTotal <= 0) return { label: 'Awaiting Bill', color: '#4b5563', bg: '#f3f4f6' };
-    return { label: appt.paymentMode === 'clinic' ? 'Clinic Pending' : 'Pending', color: '#92400e', bg: '#fef3c7' };
+  const getPayBadge = () => {
+    if (isPaid) return { label: 'Paid', cls: 'success' };
+    if (isPaymentFailed) return { label: 'Failed', cls: 'danger' };
+    if (savedTotal <= 0) return { label: 'Awaiting Bill', cls: 'neutral' };
+    return { label: appt.paymentMode === 'clinic' ? 'Clinic Pending' : 'Pending', cls: 'warning' };
   };
 
-  const payBadge = getPaymentBadgeProps();
+  const payBadge = getPayBadge();
   const hasHistory = messages.length > 0 || !!appt.prescription || legacyFiles.length > 0;
 
   return (
-    <div style={styles.wrapper}>
-
+    <div className="apd-wrapper fade-in-up">
       {showConfirm && (
-        <div style={styles.confirmOverlay}>
-          <div style={styles.confirmBox}>
-            <div style={styles.confirmIconWrap}>
+        <div className="apd-confirm-overlay" onClick={() => setShowConfirm(false)}>
+          <div className="apd-confirm-box" onClick={(e) => e.stopPropagation()}>
+            <div className="apd-confirm-icon-wrap">
               <svg width={30} height={30} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
                 <polyline points="22 4 12 14.01 9 11.01" />
               </svg>
             </div>
-            <div style={styles.confirmTitle}>Mark as Attended?</div>
-            <div style={styles.confirmDesc}>
-              Are you sure you want to mark this appointment for
-              <strong> {appt.name}</strong> as attended?
+            <div className="apd-confirm-title">Mark as Attended?</div>
+            <div className="apd-confirm-desc">
+              Are you sure you want to mark this appointment for{' '}
+              <strong>{appt.name}</strong> as attended?
               After this, you can enter consultation charges for payment.
             </div>
-            <div style={styles.confirmBtns}>
-              <button style={styles.confirmNo} onClick={() => setShowConfirm(false)}>Cancel</button>
-              <button style={styles.confirmYes} onClick={handleConfirmAttend}>Yes, Mark Attended</button>
+            <div className="apd-confirm-btns">
+              <button type="button" className="apd-confirm-no" onClick={() => setShowConfirm(false)}>
+                Cancel
+              </button>
+              <button type="button" className="apd-confirm-yes" onClick={handleConfirmAttend}>
+                Yes, Mark Attended
+              </button>
             </div>
           </div>
         </div>
       )}
 
-      <button style={styles.backBtn} onClick={() => navigate('/admin/appointments')}>
+      <button type="button" className="apd-back-btn" onClick={() => navigate('/admin/appointments')}>
         ← Back to Appointments
       </button>
 
-      <div style={styles.grid}>
+      <div className="apd-grid">
         <div>
-          <div style={styles.card}>
-            <div style={styles.patientHeader}>
-              <div style={styles.avatar}>{appt.name[0]}</div>
+          <div className="apd-card">
+            <div className="apd-patient-header">
+              <div className="apd-avatar">{appt.name ? appt.name[0].toUpperCase() : '?'}</div>
               <div>
-                <div style={styles.patientName}>{appt.name}</div>
-                <div style={styles.patientSub}>{appt.gender} - {appt.age} years old</div>
+                <div className="apd-patient-name">{appt.name}</div>
+                <div className="apd-patient-sub">{appt.gender} · {appt.age} years old</div>
               </div>
             </div>
-            <div style={styles.infoGrid}>
+            <div className="apd-info-grid">
               {[
                 { label: 'Phone', value: appt.phone },
                 { label: 'Email', value: appt.email },
@@ -370,91 +297,93 @@ const AppointmentDetail = () => {
                 { label: 'Time Slot', value: appt.slot },
                 { label: 'Duration', value: appt.duration },
               ].map((item) => (
-                <div key={item.label} style={styles.infoItem}>
-                  <div style={styles.infoLabel}>{item.label}</div>
-                  <div style={styles.infoValue}>{item.value}</div>
+                <div key={item.label} className="apd-info-item">
+                  <div className="apd-info-label">{item.label}</div>
+                  <div className="apd-info-value">{item.value}</div>
                 </div>
               ))}
             </div>
           </div>
 
-          <div style={styles.card}>
-            <div style={styles.cardTitle}>Appointment Status</div>
-            <div style={{ marginBottom: '16px' }}>
-              <span style={styles.badge(
-                isAttended ? '#065f46' : '#92400e',
-                isAttended ? '#d1fae5' : '#fef3c7'
-              )}>
+          <div className="apd-card">
+            <div className="apd-card-title">Appointment Status</div>
+            <div className="apd-status-wrap">
+              <span className={`apd-badge ${isAttended ? 'success' : statusLower === 'cancelled' ? 'danger' : 'warning'}`}>
                 {status}
               </span>
             </div>
             {isAttended ? (
-              <div style={styles.attendedBox}>
-                <div style={styles.attendedText}>Appointment has been attended.</div>
+              <div className="apd-attended-box">
+                Appointment has been attended.
               </div>
             ) : (
-              <button style={styles.attendBtn} onClick={() => setShowConfirm(true)}>
+              <button type="button" className="apd-attend-btn" onClick={() => setShowConfirm(true)}>
                 Mark as Attended
               </button>
             )}
           </div>
 
           {/* Billing & Payment Card */}
-          <div style={styles.card}>
-            <div style={styles.cardHeaderRow}>
-              <span style={{ fontSize: '16px', fontWeight: '700', color: '#1a1a1a', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+          <div className="apd-card">
+            <div className="apd-card-header-row">
+              <span className="apd-header-label">
                 <Icon name="card" size={17} />
-                Billing & Payment
+                Billing &amp; Payment
               </span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <button style={styles.refreshBtn} onClick={() => fetchAppointment(true)} disabled={refreshing}>
+              <div className="apd-header-actions">
+                <button
+                  type="button"
+                  className="apd-refresh-btn"
+                  onClick={() => fetchAppointment(true)}
+                  disabled={refreshing}
+                >
                   <Icon name="refresh" size={12} />
                   {refreshing ? 'Syncing...' : 'Refresh'}
                 </button>
-                <span style={styles.badge(payBadge.color, payBadge.bg)}>
+                <span className={`apd-badge ${payBadge.cls}`}>
                   {payBadge.label}
                 </span>
               </div>
             </div>
 
             {!isAttended ? (
-              <div style={styles.noticeBox}>
+              <div className="apd-notice-box">
                 Mark this appointment as <strong>Attended</strong> above to add consultation and medicine charges.
               </div>
             ) : isPaid ? (
-              <div style={styles.paidBox}>
-                <div style={styles.paidHeader}>
+              <div className="apd-paid-box">
+                <div className="apd-paid-header">
                   <Icon name="check" size={18} />
                   Payment Completed
                 </div>
-                <div style={styles.paidGrid}>
+                <div className="apd-paid-grid">
                   <div>
-                    <div style={styles.paidItemLabel}>Consultation Fee</div>
-                    <div style={styles.paidItemValue}>₹{appt.consultationFee || 0}</div>
+                    <div className="apd-paid-label">Consultation Fee</div>
+                    <div className="apd-paid-value">₹{appt.consultationFee || 0}</div>
                   </div>
                   <div>
-                    <div style={styles.paidItemLabel}>Medicine Fee</div>
-                    <div style={styles.paidItemValue}>₹{appt.medicineFee || 0}</div>
+                    <div className="apd-paid-label">Medicine Fee</div>
+                    <div className="apd-paid-value">₹{appt.medicineFee || 0}</div>
                   </div>
                   <div>
-                    <div style={styles.paidItemLabel}>Total Paid</div>
-                    <div style={styles.paidItemValue}>₹{savedTotal}</div>
+                    <div className="apd-paid-label">Total Paid</div>
+                    <div className="apd-paid-value">₹{savedTotal}</div>
                   </div>
                   <div>
-                    <div style={styles.paidItemLabel}>Payment Mode</div>
-                    <div style={{ ...styles.paidItemValue, textTransform: 'capitalize' }}>
+                    <div className="apd-paid-label">Payment Mode</div>
+                    <div className="apd-paid-value capitalize">
                       {appt.paymentMode || 'online'}
                     </div>
                   </div>
                   <div>
-                    <div style={styles.paidItemLabel}>Transaction ID</div>
-                    <div style={styles.paidItemValue}>
+                    <div className="apd-paid-label">Transaction ID</div>
+                    <div className="apd-paid-value">
                       {appt.razorpayPaymentId || 'Paid at Clinic'}
                     </div>
                   </div>
                   <div>
-                    <div style={styles.paidItemLabel}>Paid On</div>
-                    <div style={styles.paidItemValue}>
+                    <div className="apd-paid-label">Paid On</div>
+                    <div className="apd-paid-value">
                       {appt.paidAt
                         ? new Date(appt.paidAt).toLocaleString('en-IN', {
                             day: 'numeric',
@@ -468,7 +397,7 @@ const AppointmentDetail = () => {
                   </div>
                 </div>
                 {appt.feeNote && (
-                  <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px solid #a7f3d0', fontSize: '12px', color: '#065f46' }}>
+                  <div className="apd-paid-note">
                     <strong>Note:</strong> {appt.feeNote}
                   </div>
                 )}
@@ -476,23 +405,23 @@ const AppointmentDetail = () => {
             ) : (
               <>
                 {isPaymentFailed && (
-                  <div style={styles.modeBanner(false)}>
+                  <div className="apd-mode-banner failed">
                     <Icon name="alert" size={15} />
-                    Patient's last online payment failed. They can retry or pay at clinic.
+                    Patient&apos;s last online payment failed. They can retry or pay at clinic.
                   </div>
                 )}
                 {isClinicPending && (
-                  <div style={styles.modeBanner(true)}>
+                  <div className="apd-mode-banner clinic">
                     <Icon name="clinic" size={15} />
-                    Patient selected Pay at Clinic (₹{savedTotal}). Click "Mark Paid at Clinic" once collected.
+                    Patient selected Pay at Clinic (₹{savedTotal}). Click &ldquo;Mark Paid at Clinic&rdquo; once collected.
                   </div>
                 )}
 
-                <div style={styles.billRow}>
+                <div className="apd-bill-row">
                   <div>
-                    <label style={styles.label}>Consultation Fee (₹)</label>
+                    <label className="apd-label">Consultation Fee (₹)</label>
                     <input
-                      style={styles.input}
+                      className="apd-input"
                       type="number"
                       min="0"
                       placeholder="e.g. 500"
@@ -501,9 +430,9 @@ const AppointmentDetail = () => {
                     />
                   </div>
                   <div>
-                    <label style={styles.label}>Medicine Fee (₹)</label>
+                    <label className="apd-label">Medicine Fee (₹)</label>
                     <input
-                      style={styles.input}
+                      className="apd-input"
                       type="number"
                       min="0"
                       placeholder="e.g. 200"
@@ -514,9 +443,9 @@ const AppointmentDetail = () => {
                 </div>
 
                 <div>
-                  <label style={styles.label}>Bill Note (Optional)</label>
+                  <label className="apd-label">Bill Note (Optional)</label>
                   <input
-                    style={styles.input}
+                    className="apd-input"
                     type="text"
                     placeholder="e.g. Consultation + 15-day remedy"
                     value={feeNoteInput}
@@ -524,14 +453,15 @@ const AppointmentDetail = () => {
                   />
                 </div>
 
-                <div style={styles.totalBar}>
-                  <span style={styles.totalLabel}>Total Bill Amount</span>
-                  <span style={styles.totalValue}>₹{draftTotal}</span>
+                <div className="apd-total-bar">
+                  <span className="apd-total-label">Total Bill Amount</span>
+                  <span className="apd-total-value">₹{draftTotal}</span>
                 </div>
 
-                <div style={styles.billBtnGroup}>
+                <div className="apd-bill-btn-group">
                   <button
-                    style={{ ...styles.saveFeeBtn, opacity: savingFee ? 0.7 : 1 }}
+                    type="button"
+                    className="apd-save-fee-btn"
                     onClick={handleSaveFee}
                     disabled={savingFee || markingPaid}
                   >
@@ -540,7 +470,8 @@ const AppointmentDetail = () => {
 
                   {savedTotal > 0 && (
                     <button
-                      style={{ ...styles.markPaidBtn, opacity: markingPaid ? 0.7 : 1 }}
+                      type="button"
+                      className="apd-mark-paid-btn"
                       onClick={handleMarkPaidAtClinic}
                       disabled={markingPaid || savingFee}
                     >
@@ -551,27 +482,29 @@ const AppointmentDetail = () => {
                 </div>
 
                 {billFeedback.text && (
-                  <div style={styles.billMsg(billFeedback.isError)}>{billFeedback.text}</div>
+                  <div className={`apd-bill-msg ${billFeedback.isError ? 'error' : ''}`}>
+                    {billFeedback.text}
+                  </div>
                 )}
               </>
             )}
           </div>
 
           {/* Patient's MediVault Records */}
-          <div style={styles.card}>
-            <div style={styles.cardTitle}>
-              Patient's MediVault ({vaultRecords.length})
+          <div className="apd-card">
+            <div className="apd-card-title">
+              Patient&apos;s MediVault ({vaultRecords.length})
             </div>
             {vaultRecords.length === 0 ? (
-              <div style={styles.emptyVault}>
+              <div className="apd-empty-vault">
                 No external reports or documents uploaded by this patient.
               </div>
             ) : (
               vaultRecords.map((rec) => (
-                <div key={rec._id} style={styles.vaultItem}>
-                  <span style={styles.vaultCategory}>{rec.category}</span>
-                  <div style={styles.vaultTitle}>{rec.title}</div>
-                  <div style={styles.vaultMeta}>
+                <div key={rec._id} className="apd-vault-item">
+                  <span className="apd-vault-category">{rec.category}</span>
+                  <div className="apd-vault-title">{rec.title}</div>
+                  <div className="apd-vault-meta">
                     {new Date(rec.createdAt).toLocaleDateString('en-IN', {
                       day: 'numeric',
                       month: 'short',
@@ -597,42 +530,40 @@ const AppointmentDetail = () => {
         </div>
 
         <div>
-          <div style={styles.card}>
-            <div style={styles.cardTitle}>Patient Issue and Description</div>
-            <div style={styles.issueBox}>{appt.issue}</div>
+          <div className="apd-card">
+            <div className="apd-card-title">Patient Issue and Description</div>
+            <div className="apd-issue-box">{appt.issue}</div>
           </div>
 
           {appt.cancelReason && (
-            <div style={styles.card}>
-              <div style={styles.cardTitle}>Cancellation Reason</div>
-              <div style={{ background: '#fff0f0', borderRadius: '12px', padding: '16px', fontSize: '14px', color: '#cc0000', lineHeight: '1.7', border: '1px solid #ffcccc' }}>
-                {appt.cancelReason}
-              </div>
+            <div className="apd-card">
+              <div className="apd-card-title">Cancellation Reason</div>
+              <div className="apd-cancel-reason-box">{appt.cancelReason}</div>
             </div>
           )}
 
-          <div style={styles.card}>
-            <div style={styles.cardTitle}>Prescription</div>
+          <div className="apd-card">
+            <div className="apd-card-title">Prescription</div>
 
             {hasHistory && (
-              <div style={styles.chatThread}>
+              <div className="apd-chat-thread">
                 {(appt.prescription || legacyFiles.length > 0) && (
-                  <div style={styles.rightBubble}>
+                  <div className="apd-right-bubble">
                     {appt.prescription && (
-                      <div style={{ whiteSpace: 'pre-wrap' }}>{appt.prescription}</div>
+                      <div className="apd-msg-text">{appt.prescription}</div>
                     )}
                     <PrescriptionFiles files={legacyFiles} onDelete={handleDeleteFile} />
                   </div>
                 )}
 
                 {messages.map((msg) => (
-                  <div key={msg._id} style={styles.rightBubble}>
+                  <div key={msg._id} className="apd-right-bubble">
                     {msg.text && (
-                      <div style={{ whiteSpace: 'pre-wrap' }}>{msg.text}</div>
+                      <div className="apd-msg-text">{msg.text}</div>
                     )}
                     <PrescriptionFiles files={msg.files} onDelete={handleDeleteFile} />
                     {msg.createdAt && (
-                      <div style={styles.msgTime}>
+                      <div className="apd-msg-time">
                         {new Date(msg.createdAt).toLocaleString('en-IN', {
                           day: 'numeric',
                           month: 'short',
@@ -647,42 +578,42 @@ const AppointmentDetail = () => {
             )}
 
             <textarea
-              style={styles.textarea}
+              className="apd-textarea"
               placeholder="Write prescription message here (optional if attaching a file)..."
               value={prescription}
               onChange={(e) => setPrescription(e.target.value)}
             />
 
-            <div style={{ marginTop: '14px' }}>
+            <div className="apd-file-row">
               <input
                 id="rx-files"
                 type="file"
                 multiple
                 accept=".pdf,image/jpeg,image/png,image/webp"
-                style={{ display: 'none' }}
+                className="apd-file-input"
                 onChange={(e) => setFiles(Array.from(e.target.files))}
               />
-              <label
-                htmlFor="rx-files"
-                style={{ display: 'inline-block', padding: '10px 18px', background: '#f0faf5', color: '#1a6b4a', border: '1.5px dashed #1a6b4a', borderRadius: '10px', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}
-              >
+              <label htmlFor="rx-files" className="apd-file-label">
                 + Browse images or PDFs
               </label>
-              <span style={{ fontSize: '12px', color: '#999', marginLeft: '10px' }}>
-                Max 5 files, 5 MB each
-              </span>
+              <span className="apd-file-hint">Max 5 files, 5 MB each</span>
               {files.length > 0 && (
-                <div style={{ fontSize: '13px', color: '#444', marginTop: '8px' }}>
+                <div className="apd-file-selected">
                   Ready to upload: {files.map((f) => f.name).join(', ')}
                 </div>
               )}
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-              <button style={styles.saveBtn} onClick={handleSavePrescription} disabled={sending}>
+            <div className="apd-save-row">
+              <button
+                type="button"
+                className="apd-save-btn"
+                onClick={handleSavePrescription}
+                disabled={sending}
+              >
                 {sending ? 'Sending...' : 'Send Prescription'}
               </button>
-              {prescSaved && <span style={styles.savedMsg}>Sent!</span>}
+              {prescSaved && <span className="apd-saved-msg">Sent!</span>}
             </div>
           </div>
         </div>

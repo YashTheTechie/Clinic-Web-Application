@@ -1,67 +1,35 @@
 import React, { useState, useEffect } from 'react';
+import './Patients.css';
 
-const styles = {
-  wrapper: { fontFamily: 'Plus Jakarta Sans, sans-serif' },
-  topRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '12px' },
-  pageTitle: { fontSize: '22px', fontWeight: '800', color: '#1a1a1a' },
-  searchInput: { padding: '10px 16px', border: '1.5px solid #e0e0e0', borderRadius: '10px', fontSize: '14px', outline: 'none', fontFamily: 'inherit', width: '280px' },
-  summaryRow: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', marginBottom: '24px' },
-  summaryCard: (color) => ({ background: 'white', borderRadius: '14px', padding: '20px 24px', boxShadow: '0 2px 12px rgba(0,0,0,0.05)', borderLeft: `4px solid ${color}` }),
-  summaryNum: { fontSize: '28px', fontWeight: '800', color: '#1a1a1a' },
-  summaryLabel: { fontSize: '13px', color: '#999', marginTop: '4px' },
-  section: { background: 'white', borderRadius: '16px', padding: '24px', boxShadow: '0 2px 12px rgba(0,0,0,0.05)' },
-  table: { width: '100%', borderCollapse: 'collapse' },
-  th: { textAlign: 'left', fontSize: '12px', fontWeight: '600', color: '#999', textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 16px', borderBottom: '1px solid #f0f0f0' },
-  td: { padding: '14px 16px', fontSize: '14px', color: '#333', borderBottom: '1px solid #f9f9f9' },
-  nameCell: { display: 'flex', alignItems: 'center', gap: '10px' },
-  avatar: (color) => ({ width: '38px', height: '38px', background: color, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: '700', fontSize: '15px', flexShrink: 0 }),
-  viewBtn: { padding: '6px 14px', background: '#f0faf5', color: '#1a6b4a', border: '1px solid #d4eddf', borderRadius: '8px', fontSize: '13px', fontWeight: '600', textDecoration: 'none', display: 'inline-block' },
-  genderBadge: (gender) => ({
-    display: 'inline-block', padding: '3px 10px', borderRadius: '99px', fontSize: '12px', fontWeight: '600',
-    color: gender === 'male' ? '#1e40af' : gender === 'female' ? '#9d174d' : '#374151',
-    background: gender === 'male' ? '#dbeafe' : gender === 'female' ? '#fce7f3' : '#f3f4f6',
-  }),
-  emptyState: { textAlign: 'center', padding: '60px 0', color: '#999' },
-  emptyIcon: { fontSize: '48px', marginBottom: '12px' },
-  emptyText: { fontSize: '16px', fontWeight: '600', color: '#666' },
-  countBadge: { background: '#f0faf5', color: '#1a6b4a', fontSize: '12px', fontWeight: '700', padding: '2px 8px', borderRadius: '99px', marginLeft: '6px' },
-
-  // Modal
-  overlay: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 },
-  modal: { background: 'white', borderRadius: '20px', padding: '36px', maxWidth: '600px', width: '90%', boxShadow: '0 20px 60px rgba(0,0,0,0.2)', maxHeight: '80vh', overflowY: 'auto' },
-  modalHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' },
-  modalTitle: { fontSize: '20px', fontWeight: '800', color: '#1a1a1a' },
-  closeBtn: { background: 'none', border: 'none', fontSize: '22px', cursor: 'pointer', color: '#999', padding: '4px' },
-  patientCard: { display: 'flex', gap: '16px', alignItems: 'center', background: '#f9fafb', borderRadius: '12px', padding: '16px', marginBottom: '20px' },
-  patientAvatar: (color) => ({ width: '56px', height: '56px', background: color, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: '800', fontSize: '22px', flexShrink: 0 }),
-  patientName: { fontSize: '18px', fontWeight: '800', color: '#1a1a1a' },
-  patientSub: { fontSize: '13px', color: '#999', marginTop: '2px' },
-  infoGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '20px' },
-  infoItem: { background: '#f9fafb', borderRadius: '10px', padding: '12px 14px' },
-  infoLabel: { fontSize: '11px', color: '#999', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' },
-  infoValue: { fontSize: '14px', color: '#1a1a1a', fontWeight: '600' },
-  apptTitle: { fontSize: '15px', fontWeight: '700', color: '#1a1a1a', marginBottom: '12px' },
-  apptCard: { background: '#f9fafb', borderRadius: '10px', padding: '12px 14px', marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
-  apptService: { fontSize: '14px', fontWeight: '600', color: '#1a1a1a' },
-  apptDate: { fontSize: '12px', color: '#999', marginTop: '2px' },
-  apptBadge: (status) => {
-    const map = {
-      attended: { color: '#065f46', bg: '#d1fae5' },
-      cancelled: { color: '#991b1b', bg: '#fee2e2' },
-      pending: { color: '#92400e', bg: '#fef3c7' },
-    };
-    const c = map[status?.toLowerCase()] || map.pending;
-    return { display: 'inline-block', padding: '3px 10px', borderRadius: '99px', fontSize: '12px', fontWeight: '600', color: c.color, background: c.bg };
-  },
-  noAppts: { textAlign: 'center', padding: '20px', color: '#999', fontSize: '14px', background: '#f9fafb', borderRadius: '10px' },
-};
-
-const avatarColors = ['#1a6b4a', '#3b82f6', '#8b5cf6', '#ef4444', '#f4a535', '#10b981', '#ec4899'];
+const avatarColors = ['#1a6b4a', '#3b82f6', '#8b5cf6', '#ef4444', '#e59a24', '#10b981', '#ec4899'];
 
 const getColor = (name) => {
   if (!name) return avatarColors[0];
   return avatarColors[name.charCodeAt(0) % avatarColors.length];
 };
+
+const SearchIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="11" cy="11" r="8" />
+    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+  </svg>
+);
+
+const UsersIcon = () => (
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+    <circle cx="9" cy="7" r="4" />
+    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+  </svg>
+);
+
+const CloseIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+);
 
 const Patients = () => {
   const [patients, setPatients] = useState([]);
@@ -113,10 +81,11 @@ const Patients = () => {
     fetchPatientAppointments(patient._id);
   };
 
+  const query = search.toLowerCase();
   const filtered = patients.filter((p) =>
-    (p.fullName || '').toLowerCase().includes(search.toLowerCase()) ||
-    (p.email || '').toLowerCase().includes(search.toLowerCase()) ||
-    (p.phone || '').toLowerCase().includes(search.toLowerCase())
+    (p.fullName || '').toLowerCase().includes(query) ||
+    (p.email || '').toLowerCase().includes(query) ||
+    (p.phone || '').toLowerCase().includes(query)
   );
 
   const formatDate = (date) => {
@@ -125,151 +94,179 @@ const Patients = () => {
   };
 
   return (
-    <div style={styles.wrapper}>
-
+    <div className="pts-wrapper fade-in-up">
       {/* Patient Detail Modal */}
       {selectedPatient && (
-        <div style={styles.overlay} onClick={() => setSelectedPatient(null)}>
-          <div style={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <div style={styles.modalHeader}>
-              <div style={styles.modalTitle}>Patient Details</div>
-              <button style={styles.closeBtn} onClick={() => setSelectedPatient(null)}>x</button>
+        <div className="pts-overlay" onClick={() => setSelectedPatient(null)}>
+          <div className="pts-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="pts-modal-header">
+              <div className="pts-modal-title">Patient Details</div>
+              <button
+                type="button"
+                className="pts-close-btn"
+                onClick={() => setSelectedPatient(null)}
+                aria-label="Close patient details"
+              >
+                <CloseIcon />
+              </button>
             </div>
 
-            <div style={styles.patientCard}>
-              <div style={styles.patientAvatar(getColor(selectedPatient.fullName))}>
+            <div className="pts-patient-card">
+              <div
+                className="pts-patient-avatar"
+                style={{ background: getColor(selectedPatient.fullName) }}
+              >
                 {selectedPatient.fullName?.[0]?.toUpperCase() || 'P'}
               </div>
               <div>
-                <div style={styles.patientName}>{selectedPatient.fullName}</div>
-                <div style={styles.patientSub}>{selectedPatient.email}</div>
+                <div className="pts-patient-name">{selectedPatient.fullName}</div>
+                <div className="pts-patient-sub">{selectedPatient.email}</div>
               </div>
             </div>
 
-            <div style={styles.infoGrid}>
+            <div className="pts-info-grid">
               {[
                 { label: 'Phone', value: selectedPatient.phone },
-                { label: 'Age', value: selectedPatient.age ? selectedPatient.age + ' years' : 'N/A' },
+                { label: 'Age', value: selectedPatient.age ? `${selectedPatient.age} years` : 'N/A' },
                 { label: 'Gender', value: selectedPatient.gender || 'N/A' },
                 { label: 'Registered On', value: formatDate(selectedPatient.createdAt) },
                 { label: 'Email', value: selectedPatient.email },
                 { label: 'Total Appointments', value: patientAppts.length },
               ].map((item) => (
-                <div key={item.label} style={styles.infoItem}>
-                  <div style={styles.infoLabel}>{item.label}</div>
-                  <div style={styles.infoValue}>{item.value}</div>
+                <div key={item.label} className="pts-info-item">
+                  <div className="pts-info-label">{item.label}</div>
+                  <div className="pts-info-value">{item.value}</div>
                 </div>
               ))}
             </div>
 
-            <div style={styles.apptTitle}>
+            <div className="pts-appt-title">
               Appointment History ({patientAppts.length})
             </div>
 
             {apptLoading ? (
-              <div style={styles.noAppts}>Loading appointments...</div>
+              <div className="pts-no-appts">Loading appointments...</div>
             ) : patientAppts.length === 0 ? (
-              <div style={styles.noAppts}>No appointments found for this patient.</div>
+              <div className="pts-no-appts">No appointments found for this patient.</div>
             ) : (
-              patientAppts.map((appt) => (
-                <div key={appt._id} style={styles.apptCard}>
-                  <div>
-                    <div style={styles.apptService}>{appt.service}</div>
-                    <div style={styles.apptDate}>
-                      {formatDate(appt.date)} at {appt.slot}
+              patientAppts.map((appt) => {
+                const statusLower = (appt.status || 'pending').toLowerCase();
+                return (
+                  <div key={appt._id} className="pts-appt-card">
+                    <div>
+                      <div className="pts-appt-service">{appt.service}</div>
+                      <div className="pts-appt-date">
+                        {formatDate(appt.date)} at {appt.slot}
+                      </div>
                     </div>
+                    <span className={`pts-appt-badge ${statusLower}`}>
+                      {appt.status || 'Pending'}
+                    </span>
                   </div>
-                  <span style={styles.apptBadge(appt.status)}>
-                    {appt.status || 'Pending'}
-                  </span>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>
       )}
 
-      <div style={styles.topRow}>
-        <h1 style={styles.pageTitle}>
+      <div className="pts-top-row">
+        <h1 className="pts-page-title">
           All Patients
-          <span style={styles.countBadge}>{filtered.length}</span>
+          <span className="pts-count-badge">{filtered.length}</span>
         </h1>
-        <input
-          style={styles.searchInput}
-          type="text"
-          placeholder="Search by name, email or phone..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+        <div className="pts-search-wrap">
+          <span className="pts-search-icon"><SearchIcon /></span>
+          <input
+            className="pts-search-input"
+            type="text"
+            placeholder="Search by name, email or phone..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
       </div>
 
-      <div style={styles.summaryRow}>
+      <div className="pts-summary-row">
         {[
           { label: 'Total Patients', num: patients.length, color: '#1a6b4a' },
           { label: 'Male Patients', num: patients.filter((p) => p.gender === 'male').length, color: '#3b82f6' },
           { label: 'Female Patients', num: patients.filter((p) => p.gender === 'female').length, color: '#ec4899' },
         ].map((s) => (
-          <div key={s.label} style={styles.summaryCard(s.color)}>
-            <div style={styles.summaryNum}>{s.num}</div>
-            <div style={styles.summaryLabel}>{s.label}</div>
+          <div
+            key={s.label}
+            className="pts-summary-card"
+            style={{ '--card-accent': s.color }}
+          >
+            <div className="pts-summary-num">{s.num}</div>
+            <div className="pts-summary-label">{s.label}</div>
           </div>
         ))}
       </div>
 
-      <div style={styles.section}>
+      <div className="pts-section">
         {loading ? (
-          <div style={styles.emptyState}>Loading patients...</div>
+          <div className="pts-empty-state">Loading patients...</div>
         ) : filtered.length === 0 ? (
-          <div style={styles.emptyState}>
-            <div style={styles.emptyIcon}>👥</div>
-            <div style={styles.emptyText}>No patients found</div>
+          <div className="pts-empty-state">
+            <div className="pts-empty-icon"><UsersIcon /></div>
+            <div className="pts-empty-text">No patients found</div>
           </div>
         ) : (
-          <table style={styles.table}>
-            <thead>
-              <tr>
-                <th style={styles.th}>Patient</th>
-                <th style={styles.th}>Phone</th>
-                <th style={styles.th}>Age</th>
-                <th style={styles.th}>Gender</th>
-                <th style={styles.th}>Registered On</th>
-                <th style={styles.th}>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((patient) => (
-                <tr key={patient._id}>
-                  <td style={styles.td}>
-                    <div style={styles.nameCell}>
-                      <div style={styles.avatar(getColor(patient.fullName))}>
-                        {patient.fullName?.[0]?.toUpperCase() || 'P'}
-                      </div>
-                      <div>
-                        <div style={{ fontWeight: '600' }}>{patient.fullName}</div>
-                        <div style={{ fontSize: '12px', color: '#999' }}>{patient.email}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td style={styles.td}>{patient.phone}</td>
-                  <td style={styles.td}>{patient.age ? patient.age + ' yrs' : 'N/A'}</td>
-                  <td style={styles.td}>
-                    <span style={styles.genderBadge(patient.gender)}>
-                      {patient.gender || 'N/A'}
-                    </span>
-                  </td>
-                  <td style={styles.td}>{formatDate(patient.createdAt)}</td>
-                  <td style={styles.td}>
-                    <button
-                      style={styles.viewBtn}
-                      onClick={() => handleViewPatient(patient)}
-                    >
-                      View Details
-                    </button>
-                  </td>
+          <div className="pts-table-wrap">
+            <table className="pts-table">
+              <thead>
+                <tr>
+                  <th>Patient</th>
+                  <th>Phone</th>
+                  <th>Age</th>
+                  <th>Gender</th>
+                  <th>Registered On</th>
+                  <th>Action</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {filtered.map((patient) => {
+                  const genderLower = (patient.gender || '').toLowerCase();
+                  return (
+                    <tr key={patient._id}>
+                      <td>
+                        <div className="pts-name-cell">
+                          <div
+                            className="pts-avatar"
+                            style={{ background: getColor(patient.fullName) }}
+                          >
+                            {patient.fullName?.[0]?.toUpperCase() || 'P'}
+                          </div>
+                          <div>
+                            <div className="pts-name">{patient.fullName}</div>
+                            <div className="pts-email">{patient.email}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>{patient.phone}</td>
+                      <td>{patient.age ? `${patient.age} yrs` : 'N/A'}</td>
+                      <td>
+                        <span className={`pts-gender-badge ${genderLower}`}>
+                          {patient.gender || 'N/A'}
+                        </span>
+                      </td>
+                      <td>{formatDate(patient.createdAt)}</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="pts-view-btn"
+                          onClick={() => handleViewPatient(patient)}
+                        >
+                          View Details
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>

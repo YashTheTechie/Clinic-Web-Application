@@ -1,35 +1,22 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import './Appointments.css';
 
-const styles = {
-  wrapper: { fontFamily: 'Plus Jakarta Sans, sans-serif' },
-  topRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '12px' },
-  pageTitle: { fontSize: '22px', fontWeight: '800', color: '#1a1a1a' },
-  searchInput: { padding: '10px 16px', border: '1.5px solid #e0e0e0', borderRadius: '10px', fontSize: '14px', outline: 'none', fontFamily: 'inherit', width: '260px' },
-  tabRow: { display: 'flex', gap: '8px', marginBottom: '20px', flexWrap: 'wrap' },
-  tab: (active) => ({ padding: '8px 20px', borderRadius: '99px', fontSize: '14px', fontWeight: '600', border: '1.5px solid', cursor: 'pointer', transition: 'all 0.2s', borderColor: active ? '#1a6b4a' : '#e0e0e0', background: active ? '#1a6b4a' : 'white', color: active ? 'white' : '#666', fontFamily: 'inherit' }),
-  section: { background: 'white', borderRadius: '16px', padding: '24px', boxShadow: '0 2px 12px rgba(0,0,0,0.05)' },
-  table: { width: '100%', borderCollapse: 'collapse' },
-  th: { textAlign: 'left', fontSize: '12px', fontWeight: '600', color: '#999', textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 16px', borderBottom: '1px solid #f0f0f0' },
-  td: { padding: '14px 16px', fontSize: '14px', color: '#333', borderBottom: '1px solid #f9f9f9' },
-  nameCell: { display: 'flex', alignItems: 'center', gap: '10px' },
-  avatar: { width: '34px', height: '34px', background: '#d4eddf', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1a6b4a', fontWeight: '700', fontSize: '14px', flexShrink: 0 },
-  badge: (status) => {
-    const s = status?.toLowerCase();
-    const map = {
-      attended: { color: '#065f46', bg: '#d1fae5' },
-      cancelled: { color: '#991b1b', bg: '#fee2e2' },
-      pending: { color: '#92400e', bg: '#fef3c7' },
-    };
-    const c = map[s] || map.pending;
-    return { display: 'inline-block', padding: '4px 12px', borderRadius: '99px', fontSize: '12px', fontWeight: '600', color: c.color, background: c.bg };
-  },
-  viewBtn: { padding: '6px 14px', background: '#f0faf5', color: '#1a6b4a', border: '1px solid #d4eddf', borderRadius: '8px', fontSize: '13px', fontWeight: '600', cursor: 'pointer', textDecoration: 'none', display: 'inline-block' },
-  emptyState: { textAlign: 'center', padding: '60px 0', color: '#999' },
-  emptyIcon: { fontSize: '48px', marginBottom: '12px' },
-  emptyText: { fontSize: '16px', fontWeight: '600', color: '#666', marginBottom: '4px' },
-  countBadge: { background: '#f0faf5', color: '#1a6b4a', fontSize: '12px', fontWeight: '700', padding: '2px 8px', borderRadius: '99px', marginLeft: '6px' },
-};
+const SearchIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="11" cy="11" r="8" />
+    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+  </svg>
+);
+
+const CalendarEmptyIcon = () => (
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="4" width="18" height="18" rx="2" />
+    <line x1="16" y1="2" x2="16" y2="6" />
+    <line x1="8" y1="2" x2="8" y2="6" />
+    <line x1="3" y1="10" x2="21" y2="10" />
+  </svg>
+);
 
 const Appointments = () => {
   const [tab, setTab] = useState('All');
@@ -44,8 +31,8 @@ const Appointments = () => {
       try {
         const adminToken = localStorage.getItem('adminToken');
         const res = await fetch(`${process.env.REACT_APP_API_URL}/api/appointments/all`, {
-  headers: {
-            'Authorization': `Bearer ${adminToken}`,
+          headers: {
+            Authorization: `Bearer ${adminToken}`,
             'Content-Type': 'application/json',
           },
         });
@@ -61,20 +48,21 @@ const Appointments = () => {
   }, []);
 
   const todayStr = new Date().toLocaleDateString('en-CA');
+  const query = search.toLowerCase();
 
   const filtered = appointments
     .filter((a) => {
       const apptDate = a.date?.includes('T') ? a.date.split('T')[0] : a.date;
-      const status = a.status?.toLowerCase() || 'pending';
+      const status = (a.status || 'pending').toLowerCase();
       if (tab === 'Today') return apptDate === todayStr;
       if (tab === 'Pending') return status === 'pending';
-      if (tab === 'Attended') return status === 'attended';
+      if (tab === 'Attended') return status === 'attended' || status === 'completed';
       if (tab === 'Cancelled') return status === 'cancelled';
       return true;
     })
     .filter((a) =>
-      (a.name || '').toLowerCase().includes(search.toLowerCase()) ||
-      (a.service || '').toLowerCase().includes(search.toLowerCase())
+      (a.name || '').toLowerCase().includes(query) ||
+      (a.service || '').toLowerCase().includes(query)
     );
 
   const formatDate = (rawDate) => {
@@ -86,83 +74,94 @@ const Appointments = () => {
   };
 
   return (
-    <div style={styles.wrapper}>
-      <div style={styles.topRow}>
-        <h1 style={styles.pageTitle}>
+    <div className="apt-wrapper fade-in-up">
+      <div className="apt-top-row">
+        <h1 className="apt-page-title">
           Appointments
-          <span style={styles.countBadge}>{filtered.length}</span>
+          <span className="apt-count-badge">{filtered.length}</span>
         </h1>
-        <input
-          style={styles.searchInput}
-          type="text"
-          placeholder="Search patient or service..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+        <div className="apt-search-wrap">
+          <span className="apt-search-icon"><SearchIcon /></span>
+          <input
+            className="apt-search-input"
+            type="text"
+            placeholder="Search patient or service..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
       </div>
 
-      <div style={styles.tabRow}>
+      <div className="apt-tab-row">
         {tabs.map((t) => (
-          <button key={t} style={styles.tab(tab === t)} onClick={() => setTab(t)}>
+          <button
+            key={t}
+            type="button"
+            className={`apt-tab ${tab === t ? 'active' : ''}`}
+            onClick={() => setTab(t)}
+          >
             {t}
           </button>
         ))}
       </div>
 
-      <div style={styles.section}>
+      <div className="apt-section">
         {loading ? (
-          <div style={styles.emptyState}>Loading appointments...</div>
+          <div className="apt-empty-state">Loading appointments...</div>
         ) : filtered.length === 0 ? (
-          <div style={styles.emptyState}>
-            <div style={styles.emptyIcon}>📭</div>
-            <div style={styles.emptyText}>No appointments found</div>
+          <div className="apt-empty-state">
+            <div className="apt-empty-icon"><CalendarEmptyIcon /></div>
+            <div className="apt-empty-text">No appointments found</div>
           </div>
         ) : (
-          <table style={styles.table}>
-            <thead>
-              <tr>
-                <th style={styles.th}>Patient</th>
-                <th style={styles.th}>Service</th>
-                <th style={styles.th}>Date</th>
-                <th style={styles.th}>Slot</th>
-                <th style={styles.th}>Status</th>
-                <th style={styles.th}>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((appt) => {
-                const apptId = appt._id || appt.id;
-                return (
-                  <tr key={apptId}>
-                    <td style={styles.td}>
-                      <div style={styles.nameCell}>
-                        <div style={styles.avatar}>
-                          {appt.name ? appt.name[0].toUpperCase() : '?'}
+          <div className="apt-table-wrap">
+            <table className="apt-table">
+              <thead>
+                <tr>
+                  <th>Patient</th>
+                  <th>Service</th>
+                  <th>Date</th>
+                  <th>Slot</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((appt) => {
+                  const apptId = appt._id || appt.id;
+                  const statusLower = (appt.status || 'pending').toLowerCase();
+                  return (
+                    <tr key={apptId}>
+                      <td>
+                        <div className="apt-name-cell">
+                          <div className="apt-avatar">
+                            {appt.name ? appt.name[0].toUpperCase() : '?'}
+                          </div>
+                          <div>
+                            <div className="apt-name">{appt.name || 'Unknown'}</div>
+                            <div className="apt-phone">{appt.phone || ''}</div>
+                          </div>
                         </div>
-                        <div>
-                          <div style={{ fontWeight: '600' }}>{appt.name || 'Unknown'}</div>
-                          <div style={{ fontSize: '12px', color: '#999' }}>{appt.phone || ''}</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td style={styles.td}>{appt.service || 'N/A'}</td>
-                    <td style={styles.td}>{formatDate(appt.date)}</td>
-                    <td style={styles.td}>{appt.slot || 'N/A'}</td>
-                    <td style={styles.td}>
-                      <span style={styles.badge(appt.status)}>
-                        {appt.status || 'Pending'}
-                      </span>
-                    </td>
-                    <td style={styles.td}>
-                      <Link to={`/admin/appointments/${apptId}`} style={styles.viewBtn}>
-                        View
-                      </Link>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                      </td>
+                      <td>{appt.service || 'N/A'}</td>
+                      <td>{formatDate(appt.date)}</td>
+                      <td>{appt.slot || 'N/A'}</td>
+                      <td>
+                        <span className={`apt-badge ${statusLower}`}>
+                          {appt.status || 'Pending'}
+                        </span>
+                      </td>
+                      <td>
+                        <Link to={`/admin/appointments/${apptId}`} className="apt-view-btn">
+                          View
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>
