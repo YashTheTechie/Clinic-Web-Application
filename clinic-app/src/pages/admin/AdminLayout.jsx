@@ -1,37 +1,7 @@
 import React, { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-
-const styles = {
-  wrapper: { display: 'flex', minHeight: '100vh', fontFamily: 'Plus Jakarta Sans, sans-serif' },
-  sidebar: { width: '260px', background: '#1a6b4a', display: 'flex', flexDirection: 'column', position: 'fixed', top: 0, left: 0, height: '100vh', zIndex: 100, transition: 'transform 0.3s' },
-  sidebarTop: { padding: '28px 24px', borderBottom: '1px solid rgba(255,255,255,0.1)' },
-  sidebarLogo: { display: 'flex', alignItems: 'center', gap: '10px' },
-  logoCircle: { width: '40px', height: '40px', background: 'rgba(255,255,255,0.15)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: '800', fontSize: '18px' },
-  logoName: { fontSize: '16px', fontWeight: '700', color: 'white' },
-  logoSub: { fontSize: '11px', color: '#a8d5bc' },
-  doctorBadge: { marginTop: '16px', background: 'rgba(255,255,255,0.08)', borderRadius: '10px', padding: '10px 14px' },
-  doctorName: { fontSize: '13px', fontWeight: '700', color: 'white' },
-  doctorRole: { fontSize: '11px', color: '#a8d5bc', marginTop: '2px' },
-  sidebarNav: { flex: 1, padding: '20px 12px', display: 'flex', flexDirection: 'column', gap: '4px', overflowY: 'auto' },
-  navLabel: { fontSize: '11px', fontWeight: '600', color: '#6aad8a', textTransform: 'uppercase', letterSpacing: '0.08em', padding: '8px 12px', marginTop: '8px' },
-  navLink: (active) => ({
-    display: 'flex', alignItems: 'center', gap: '12px', padding: '11px 14px',
-    borderRadius: '10px', fontSize: '14px', fontWeight: active ? '600' : '500', textDecoration: 'none',
-    transition: 'all 0.2s', cursor: 'pointer', border: 'none', width: '100%', textAlign: 'left',
-    background: active ? 'rgba(255,255,255,0.15)' : 'transparent',
-    color: active ? 'white' : '#a8d5bc',
-  }),
-  navIcon: { width: '20px', height: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  sidebarBottom: { padding: '16px 12px', borderTop: '1px solid rgba(255,255,255,0.1)' },
-  logoutBtn: { display: 'flex', alignItems: 'center', gap: '12px', padding: '11px 14px', borderRadius: '10px', fontSize: '14px', fontWeight: '500', color: '#ffaaaa', background: 'transparent', border: 'none', cursor: 'pointer', width: '100%', fontFamily: 'inherit', transition: 'background 0.2s' },
-  main: { marginLeft: '260px', flex: 1, background: '#f4f6f9', minHeight: '100vh' },
-  topbar: { background: 'white', padding: '16px 28px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 1px 4px rgba(0,0,0,0.06)', position: 'sticky', top: 0, zIndex: 50 },
-  topbarTitle: { fontSize: '20px', fontWeight: '700', color: '#1a1a1a' },
-  topbarRight: { display: 'flex', alignItems: 'center', gap: '12px' },
-  topbarDate: { fontSize: '13px', color: '#999' },
-  topbarAvatar: { width: '38px', height: '38px', background: '#1a6b4a', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: '700', fontSize: '16px' },
-  content: { padding: '28px' },
-};
+import { useTheme } from '../../context/ThemeContext';
+import './AdminLayout.css';
 
 const SidebarIcon = ({ name }) => {
   const props = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' };
@@ -50,6 +20,14 @@ const SidebarIcon = ({ name }) => {
       return <svg {...props}><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg>;
     case 'logout':
       return <svg {...props}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></svg>;
+    case 'menu':
+      return <svg {...props}><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" /></svg>;
+    case 'close':
+      return <svg {...props}><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>;
+    case 'sun':
+      return <svg {...props}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>;
+    case 'moon':
+      return <svg {...props}><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>;
     default:
       return null;
   }
@@ -76,6 +54,7 @@ const pageTitles = {
 const AdminLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { isDark, toggleTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleLogout = () => {
@@ -83,62 +62,106 @@ const AdminLayout = () => {
     navigate('/admin/login');
   };
 
-  const currentTitle = pageTitles[location.pathname] || 'Admin Panel';
+  const currentTitle = location.pathname.startsWith('/admin/appointments/')
+    ? 'Appointment Details'
+    : pageTitles[location.pathname] || 'Admin Panel';
+
+  const isNavActive = (path) =>
+    path === '/admin'
+      ? location.pathname === '/admin'
+      : location.pathname.startsWith(path);
+
   const today = new Date().toLocaleDateString('en-IN', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   });
 
   return (
-    <div style={styles.wrapper}>
-      <div style={{ ...styles.sidebar, transform: mobileOpen ? 'translateX(0)' : undefined }}>
-        <div style={styles.sidebarTop}>
-          <div style={styles.sidebarLogo}>
-            <div style={styles.logoCircle}>H</div>
-            <div>
-              <div style={styles.logoName}>HomeoEase</div>
-              <div style={styles.logoSub}>Admin Panel</div>
+    <div className="adm-wrapper">
+      <div
+        className={`adm-backdrop ${mobileOpen ? 'open' : ''}`}
+        onClick={() => setMobileOpen(false)}
+      />
+
+      <aside className={`adm-sidebar ${mobileOpen ? 'open' : ''}`}>
+        <div className="adm-sidebar-top">
+          <div className="adm-sidebar-header">
+            <div className="adm-sidebar-logo">
+              <div className="adm-logo-circle">H</div>
+              <div>
+                <div className="adm-logo-name">HomeoEase</div>
+                <div className="adm-logo-sub">Admin Panel</div>
+              </div>
             </div>
+            <button
+              type="button"
+              className="adm-sidebar-close"
+              onClick={() => setMobileOpen(false)}
+              aria-label="Close sidebar"
+            >
+              <SidebarIcon name="close" />
+            </button>
           </div>
-          <div style={styles.doctorBadge}>
-            <div style={styles.doctorName}>Dr. Priyanka Singh</div>
-            <div style={styles.doctorRole}>BHMS, MD - Homeopathy</div>
+          <div className="adm-doctor-badge">
+            <div className="adm-doctor-name">Dr. Priyanka Singh</div>
+            <div className="adm-doctor-role">BHMS, MD - Homeopathy</div>
           </div>
         </div>
 
-        <nav style={styles.sidebarNav}>
-          <span style={styles.navLabel}>Main Menu</span>
+        <nav className="adm-sidebar-nav">
+          <span className="adm-nav-label">Main Menu</span>
           {navItems.map((item) => (
             <Link
               key={item.path}
               to={item.path}
-              style={styles.navLink(location.pathname === item.path)}
+              className={`adm-nav-link ${isNavActive(item.path) ? 'active' : ''}`}
               onClick={() => setMobileOpen(false)}
             >
-              <span style={styles.navIcon}><SidebarIcon name={item.icon} /></span>
+              <span className="adm-nav-icon"><SidebarIcon name={item.icon} /></span>
               {item.label}
             </Link>
           ))}
         </nav>
 
-        <div style={styles.sidebarBottom}>
-          <button style={styles.logoutBtn} onClick={handleLogout}>
-            <span style={styles.navIcon}><SidebarIcon name="logout" /></span>
+        <div className="adm-sidebar-bottom">
+          <button type="button" className="adm-logout-btn" onClick={handleLogout}>
+            <span className="adm-nav-icon"><SidebarIcon name="logout" /></span>
             Logout
           </button>
         </div>
-      </div>
+      </aside>
 
-      <div style={styles.main}>
-        <div style={styles.topbar}>
-          <div style={styles.topbarTitle}>{currentTitle}</div>
-          <div style={styles.topbarRight}>
-            <span style={styles.topbarDate}>{today}</span>
-            <div style={styles.topbarAvatar}>P</div>
+      <div className="adm-main">
+        <header className="adm-topbar">
+          <div className="adm-topbar-left">
+            <button
+              type="button"
+              className="adm-menu-toggle"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open menu"
+            >
+              <SidebarIcon name="menu" />
+            </button>
+            <div className="adm-topbar-title">{currentTitle}</div>
           </div>
-        </div>
-        <div style={styles.content}>
+
+          <div className="adm-topbar-right">
+            <span className="adm-topbar-date">{today}</span>
+            <button
+              type="button"
+              className="adm-theme-btn"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={isDark ? 'Light mode' : 'Dark mode'}
+            >
+              <SidebarIcon name={isDark ? 'sun' : 'moon'} />
+            </button>
+            <div className="adm-topbar-avatar" title="Dr. Priyanka Singh">P</div>
+          </div>
+        </header>
+
+        <main className="adm-content">
           <Outlet />
-        </div>
+        </main>
       </div>
     </div>
   );
